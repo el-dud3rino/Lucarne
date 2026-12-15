@@ -425,11 +425,14 @@ const ChoresStrip: React.FC<{ members: FamilyMember[]; dateStr: string; onOpenTa
                 {p.emoji || p.initial}
               </span>
               <span className="flex-1 min-w-0">
-                <span className="block font-extrabold truncate">{p.name}</span>
-                <span className="block text-[11px] font-bold opacity-70">{mine.length ? (left ? `${left} left` : 'Done for today') : 'Free day'}</span>
-              </span>
-              <span className="flex items-center gap-0.5 text-xs font-extrabold bg-white/80 rounded-full px-2 py-1 shrink-0" title="Stars earned today">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> {starsToday.get(p.id) ?? 0}
+                <span className="block font-extrabold truncate" title={p.name}>{p.name}</span>
+                {/* Stars sit on the second line so narrow wall columns keep room for the name. */}
+                <span className="flex items-center gap-1.5 text-[11px] font-bold">
+                  <span className="opacity-70 truncate">{mine.length ? (left ? `${left} left` : 'All done') : 'Free day'}</span>
+                  <span className="flex items-center gap-0.5 font-extrabold bg-white/80 rounded-full px-1.5 shrink-0" title="Stars earned today">
+                    <Star className="w-3 h-3 fill-amber-400 text-amber-400" /> {starsToday.get(p.id) ?? 0}
+                  </span>
+                </span>
               </span>
             </div>,
             mine,
