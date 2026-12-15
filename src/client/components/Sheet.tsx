@@ -1,3 +1,4 @@
+import { personBg, personInk } from '../lib/personColors.js';
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 
@@ -20,13 +21,13 @@ export const Sheet: React.FC<{
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-start md:items-center justify-center p-3 md:p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-start md:items-center justify-center p-3 md:p-4 overflow-y-auto"
     >
       <div
         role="dialog"
         aria-modal="true"
         data-testid={testId}
-        className={`bg-white rounded-3xl shadow-2xl border border-stone-200 w-full ${maxWidth} my-4 flex flex-col max-h-[calc(100dvh-2rem)]`}
+        className={`bg-surface rounded-3xl shadow-2xl border border-stone-200 w-full ${maxWidth} my-4 flex flex-col max-h-[calc(100dvh-2rem)]`}
       >
         <div className="flex items-start justify-between gap-3 p-5 pb-3 shrink-0">
           <div className="min-w-0">
@@ -64,7 +65,7 @@ export const MemberChips: React.FC<{
         type="button"
         onClick={() => onChange([])}
         className={`h-10 min-h-[40px] px-3.5 rounded-2xl border-2 font-bold text-sm transition active:scale-95 ${
-          value.length === 0 ? 'bg-slate-800 border-slate-800 text-white' : 'bg-stone-50 border-stone-200 text-stone-500'
+          value.length === 0 ? 'bg-inverse border-inverse text-white' : 'bg-stone-50 border-stone-200 text-stone-500'
         }`}
       >
         {noneLabel}
@@ -81,7 +82,7 @@ export const MemberChips: React.FC<{
             if (single) onChange(on && allowNone ? [] : [m.id]);
             else onChange(on ? value.filter((x) => x !== m.id) : [...value, m.id]);
           }}
-          style={on ? { backgroundColor: m.colorBg, color: m.colorText, borderColor: m.colorAccent } : undefined}
+          style={on ? { backgroundColor: personBg(m.colorBg), color: personInk(m.colorText), borderColor: m.colorAccent } : undefined}
           className={`h-10 min-h-[40px] px-3.5 rounded-2xl border-2 font-bold text-sm flex items-center gap-2 transition active:scale-95 ${
             on ? 'shadow-2xs' : 'bg-stone-50 border-stone-200 text-stone-500'
           }`}

@@ -167,7 +167,7 @@ export const KeepSyncSection: React.FC<{ members: FamilyMember[] }> = ({ members
   const mutationError = (listLinkMutation.error || choreLinkMutation.error) as Error | null;
 
   return (
-    <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
+    <section className="bg-surface rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
           <ListChecks className="w-5 h-5 text-amber-500" />
@@ -195,7 +195,7 @@ export const KeepSyncSection: React.FC<{ members: FamilyMember[] }> = ({ members
       {!status?.configured ? (
         <div className="rounded-2xl bg-stone-50 border border-stone-200 p-4 text-sm space-y-2">
           <div className="font-bold text-slate-700">Not linked yet. On the Lucarne computer, run:</div>
-          <code className="block rounded-xl bg-slate-800 text-slate-100 px-3 py-2 text-xs">
+          <code className="block rounded-xl bg-inverse text-white px-3 py-2 text-xs">
             npm run keep:setup
             <br />
             npm run keep:login

@@ -86,7 +86,7 @@ export const BackupsSection: React.FC<{ lastBackupAt: string | null }> = ({ last
                   </button>
                 </>
               ) : (
-                <button type="button" onClick={() => setConfirming(b.name)} className="h-10 min-h-[40px] px-3 rounded-xl bg-white border border-stone-200 font-bold text-slate-700">
+                <button type="button" onClick={() => setConfirming(b.name)} className="h-10 min-h-[40px] px-3 rounded-xl bg-surface border border-stone-200 font-bold text-slate-700">
                   Restore…
                 </button>
               )}

@@ -243,10 +243,10 @@ export const ScreensaverOverlay: React.FC<ScreensaverProps> = ({
       const art = slide[0];
       return (
         <div className="relative w-full h-full overflow-hidden flex flex-col items-center justify-start bg-gradient-to-br from-amber-100 via-orange-50 to-rose-100 px-10 pt-[6vh]">
-          <div className="max-w-full max-h-full p-4 bg-white rounded-xl shadow-2xl ring-[14px] ring-amber-700/80">
+          <div className="max-w-full max-h-full p-4 bg-surface rounded-xl shadow-2xl ring-[14px] ring-amber-700/80">
             <img src={art.url} alt={art.caption} className="max-h-[55vh] max-w-full object-contain block" />
           </div>
-          <div className="mt-8 px-5 py-2 rounded-full bg-white/85 text-amber-900 text-2xl font-black shadow">{art.caption}</div>
+          <div className="mt-8 px-5 py-2 rounded-full bg-surface/85 text-amber-900 text-2xl font-black shadow">{art.caption}</div>
         </div>
       );
     }
@@ -256,7 +256,7 @@ export const ScreensaverOverlay: React.FC<ScreensaverProps> = ({
       if (photo.orientation === 'portrait') {
         // Lone portrait: Centered with ambient blurred background canvas
         return (
-          <div className="relative w-full h-full overflow-hidden flex items-center justify-center bg-stone-950">
+          <div className="relative w-full h-full overflow-hidden flex items-center justify-center bg-backdrop">
             <img
               src={photo.url}
               alt=""
@@ -306,7 +306,7 @@ export const ScreensaverOverlay: React.FC<ScreensaverProps> = ({
 
     // 2-column paired portraits
     return (
-      <div className="w-full h-full grid grid-cols-2 gap-3 bg-stone-950 p-3">
+      <div className="w-full h-full grid grid-cols-2 gap-3 bg-backdrop p-3">
         {slide.map((p, idx) => (
           <div key={`${p.id}-${idx}`} className="relative w-full h-full overflow-hidden rounded-2xl">
             <img

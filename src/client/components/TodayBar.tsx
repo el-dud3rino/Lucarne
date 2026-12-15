@@ -63,7 +63,7 @@ export const LeaveBanner: React.FC<{ members: FamilyMember[] }> = ({ members }) 
                   {m.emoji}
                 </span>
               ))}
-              {driver && <span className="ml-1 text-xs font-bold px-2 py-1 rounded-lg bg-white/80">{driver.name} driving</span>}
+              {driver && <span className="ml-1 text-xs font-bold px-2 py-1 rounded-lg bg-surface/80">{driver.name} driving</span>}
             </div>
           </div>
         );

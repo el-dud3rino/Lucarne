@@ -316,8 +316,8 @@ export const ListsView: React.FC = () => {
               onClick={() => setSelectedListId(l.id)}
               className={`px-4 py-3.5 rounded-2xl border text-left flex items-center justify-between gap-2 shrink-0 transition active:scale-[0.98] ${
                 active
-                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                  : 'bg-white text-slate-700 border-stone-200 hover:bg-stone-50'
+                  ? 'bg-inverse text-white border-inverse shadow-sm'
+                  : 'bg-surface text-slate-700 border-stone-200 hover:bg-stone-50'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -327,7 +327,7 @@ export const ListsView: React.FC = () => {
               {(l.uncheckedCount ?? 0) > 0 && (
                 <span
                   className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
-                    active ? 'bg-white/20 text-white' : 'bg-stone-100 text-slate-700'
+                    active ? 'bg-surface/20 text-white' : 'bg-stone-100 text-slate-700'
                   }`}
                 >
                   {l.uncheckedCount}
@@ -352,7 +352,7 @@ export const ListsView: React.FC = () => {
               e.preventDefault();
               if (newListName.trim()) createListMutation.mutate();
             }}
-            className="bg-white rounded-2xl border border-stone-200 p-3 space-y-2.5 shadow-sm"
+            className="bg-surface rounded-2xl border border-stone-200 p-3 space-y-2.5 shadow-sm"
           >
             <input
               type="text"
@@ -412,7 +412,7 @@ export const ListsView: React.FC = () => {
 
       {/* Main List Workspace */}
       {activeList && (
-        <div className="flex-1 flex flex-col bg-white rounded-3xl border border-stone-200/90 shadow-2xs overflow-hidden min-h-0">
+        <div className="flex-1 flex flex-col bg-surface rounded-3xl border border-stone-200/90 shadow-2xs overflow-hidden min-h-0">
           {/* Quick Entry Bar */}
           <div className="p-4 border-b border-stone-100 space-y-3 bg-stone-50/40">
             <div className="flex items-center justify-between gap-2">
@@ -430,7 +430,7 @@ export const ListsView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setEditingStoreOrder(true)}
-                  className="h-10 min-h-[40px] px-3.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 shadow-2xs active:scale-95"
+                  className="h-10 min-h-[40px] px-3.5 rounded-xl bg-surface hover:bg-stone-100 border border-stone-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 shadow-2xs active:scale-95"
                   title="Arrange aisles in your store's order"
                 >
                   <ListOrdered className="w-4 h-4 text-stone-500" />
@@ -440,7 +440,7 @@ export const ListsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setEditingList(activeList)}
-                className="h-10 min-h-[40px] px-3.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 shadow-2xs active:scale-95"
+                className="h-10 min-h-[40px] px-3.5 rounded-xl bg-surface hover:bg-stone-100 border border-stone-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 shadow-2xs active:scale-95"
                 title="Edit List"
               >
                 <Settings2 className="w-4 h-4 text-stone-500" />
@@ -459,14 +459,14 @@ export const ListsView: React.FC = () => {
                     ? `Add to ${activeList.name} (auto-sorts by aisle)...`
                     : `Add item to ${activeList.name}...`
                 }
-                className="flex-1 min-w-0 h-12 px-3.5 sm:px-4 rounded-2xl bg-white border border-stone-200 text-sm sm:text-base font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="flex-1 min-w-0 h-12 px-3.5 sm:px-4 rounded-2xl bg-surface border border-stone-200 text-sm sm:text-base font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
               <input
                 type="text"
                 value={newItemQty}
                 onChange={(e) => setNewItemQty(e.target.value)}
                 placeholder="Qty"
-                className="w-16 sm:w-24 shrink-0 h-12 px-2 sm:px-3 rounded-2xl bg-white border border-stone-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-16 sm:w-24 shrink-0 h-12 px-2 sm:px-3 rounded-2xl bg-surface border border-stone-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
               <button
                 type="submit"
@@ -492,7 +492,7 @@ export const ListsView: React.FC = () => {
                     className={`h-10 min-h-[40px] px-3.5 rounded-xl active:scale-95 border text-xs font-bold shrink-0 transition flex items-center justify-center ${
                       managingQuick && tile.learned
                         ? 'bg-rose-50 border-rose-200 text-rose-700'
-                        : 'bg-white hover:bg-emerald-50 border-stone-200 text-slate-700'
+                        : 'bg-surface hover:bg-emerald-50 border-stone-200 text-slate-700'
                     }`}
                   >
                     {managingQuick && tile.learned ? '✕' : '+'} {tile.text}
@@ -525,7 +525,7 @@ export const ListsView: React.FC = () => {
                 {groupedUnchecked.map((group) => (
                   <div
                     key={group.category}
-                    className="rounded-2xl border border-stone-200/80 bg-[#FAF8F5]/70 p-3.5 space-y-2"
+                    className="rounded-2xl border border-stone-200/80 bg-canvas/70 p-3.5 space-y-2"
                   >
                     <button
                       type="button"
@@ -545,12 +545,12 @@ export const ListsView: React.FC = () => {
                       {group.items.map((item) => (
                         <div
                           key={item.id}
-                          className="group w-full bg-white hover:bg-stone-50 rounded-xl border border-stone-200/80 px-3.5 py-2.5 flex items-center gap-3 text-left shadow-2xs transition"
+                          className="group w-full bg-surface hover:bg-stone-50 rounded-xl border border-stone-200/80 px-3.5 py-2.5 flex items-center gap-3 text-left shadow-2xs transition"
                         >
                           <button
                             type="button"
                             onClick={() => toggleItemMutation.mutate(item)}
-                            className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border-2 border-stone-300 hover:border-sky-500 bg-white flex items-center justify-center shrink-0 transition active:scale-95"
+                            className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border-2 border-stone-300 hover:border-sky-500 bg-surface flex items-center justify-center shrink-0 transition active:scale-95"
                             title="Check item"
                           >
                             {item.checked && <Check className="w-5 h-5 text-emerald-600" />}
@@ -594,12 +594,12 @@ export const ListsView: React.FC = () => {
                 {uncheckedItems.map((item) => (
                   <div
                     key={item.id}
-                    className="group w-full bg-[#FAF8F5] hover:bg-stone-100 rounded-2xl border border-stone-200 px-4 py-2.5 flex items-center gap-3 text-left transition"
+                    className="group w-full bg-canvas hover:bg-stone-100 rounded-2xl border border-stone-200 px-4 py-2.5 flex items-center gap-3 text-left transition"
                   >
                     <button
                       type="button"
                       onClick={() => toggleItemMutation.mutate(item)}
-                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border-2 border-stone-300 bg-white flex items-center justify-center shrink-0 transition active:scale-95"
+                      className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border-2 border-stone-300 bg-surface flex items-center justify-center shrink-0 transition active:scale-95"
                       title="Check item"
                     >
                       {item.checked && <Check className="w-5 h-5 text-emerald-600" />}
@@ -687,8 +687,8 @@ const EditListModal: React.FC<{
   const EMOJI_OPTIONS = ['🛒', '📝', '🏠', '🎯', '🎒', '🍳', '✨', '🎉'];
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-2xl border border-stone-200 max-w-md w-full p-6 space-y-4">
+    <div className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-surface rounded-3xl shadow-2xl border border-stone-200 max-w-md w-full p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-xl font-extrabold text-slate-800">Edit List</h3>
           <button

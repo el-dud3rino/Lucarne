@@ -1,3 +1,4 @@
+import { personBg, personInk } from '../lib/personColors.js';
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Award, Gift, Pencil, Plus, Star, Trash2, Undo2 } from 'lucide-react';
@@ -90,7 +91,7 @@ export const RewardsSheet: React.FC<{
             {people.map((m) => {
               const st = stats.find((s) => s.memberId === m.id);
               return (
-                <div key={m.id} style={{ backgroundColor: m.colorBg, color: m.colorText }} className="rounded-2xl p-3 border border-black/5">
+                <div key={m.id} style={{ backgroundColor: personBg(m.colorBg), color: personInk(m.colorText) }} className="rounded-2xl p-3 border border-black/5">
                   <div className="flex items-center gap-2">
                     <span className="text-2xl">{m.emoji}</span>
                     <span className="font-extrabold truncate">{m.name}</span>
@@ -125,7 +126,7 @@ export const RewardsSheet: React.FC<{
               const owner = r.memberId ? byId.get(r.memberId) : undefined;
               const canAfford = (owner ? [owner] : people).some((m) => balanceOf(m.id) >= r.cost);
               return (
-                <div key={r.id} className="rounded-2xl border border-stone-200 bg-white p-3 flex items-center gap-3">
+                <div key={r.id} className="rounded-2xl border border-stone-200 bg-surface p-3 flex items-center gap-3">
                   <span className="text-3xl">{r.emoji}</span>
                   <div className="flex-1 min-w-0">
                     <div className="font-bold text-slate-800 truncate">{r.title}</div>
@@ -208,7 +209,7 @@ export const RewardsSheet: React.FC<{
                   type="button"
                   disabled={!ok || redeem.isPending}
                   onClick={() => redeem.mutate({ reward: mode.reward, memberId: m.id })}
-                  style={ok ? { backgroundColor: m.colorBg, color: m.colorText } : undefined}
+                  style={ok ? { backgroundColor: personBg(m.colorBg), color: personInk(m.colorText) } : undefined}
                   className={`p-4 rounded-2xl font-extrabold text-left flex items-center gap-3 transition active:scale-95 ${ok ? 'shadow-2xs' : 'bg-stone-50 text-stone-400'}`}
                 >
                   <span className="text-2xl">{m.emoji}</span>

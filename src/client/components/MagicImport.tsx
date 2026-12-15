@@ -237,7 +237,7 @@ export const MagicImportSheet: React.FC<{
       {rows && (
         <div className="space-y-3">
           {rows.map((r) => (
-            <div key={r.key} className={`rounded-2xl border p-3 space-y-2.5 transition ${r.include ? 'border-violet-200 bg-white' : 'border-stone-200 bg-stone-50 opacity-60'}`}>
+            <div key={r.key} className={`rounded-2xl border p-3 space-y-2.5 transition ${r.include ? 'border-violet-200 bg-surface' : 'border-stone-200 bg-stone-50 opacity-60'}`}>
               <div className="flex items-center gap-2">
                 <input
                   type="checkbox"

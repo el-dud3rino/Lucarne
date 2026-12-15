@@ -46,14 +46,14 @@ export const RecipePreviewModal: React.FC<{
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-slate-900/50 flex items-end md:items-center justify-center p-0 md:p-6"
+      className="fixed inset-0 z-[60] bg-scrim/50 flex items-end md:items-center justify-center p-0 md:p-6"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-label={recipe.title}
         onClick={(e) => e.stopPropagation()}
-        className="bg-white w-full md:max-w-3xl rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden"
+        className="bg-surface w-full md:max-w-3xl rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden"
       >
         {/* Hero: photo if there is one, otherwise the dish emoji */}
         <div className="relative h-36 md:h-44 shrink-0 bg-gradient-to-br from-amber-100 via-orange-50 to-rose-100 flex items-center justify-center">
@@ -68,7 +68,7 @@ export const RecipePreviewModal: React.FC<{
             type="button"
             aria-label="Close preview"
             onClick={onClose}
-            className="absolute top-3 right-3 w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-white/90 hover:bg-white shadow flex items-center justify-center"
+            className="absolute top-3 right-3 w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-surface/90 hover:bg-surface shadow flex items-center justify-center"
           >
             <X className="w-5 h-5" />
           </button>
@@ -182,7 +182,7 @@ export const RecipePreviewModal: React.FC<{
           </div>
         </div>
 
-        <div className="shrink-0 border-t border-stone-200 p-4 flex justify-end gap-2 bg-white">
+        <div className="shrink-0 border-t border-stone-200 p-4 flex justify-end gap-2 bg-surface">
           <button
             type="button"
             onClick={onClose}

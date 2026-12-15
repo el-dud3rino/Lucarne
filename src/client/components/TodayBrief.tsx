@@ -88,7 +88,7 @@ export const TodayBrief: React.FC<{ settings: AppSettings; active: boolean }> = 
       {data.countdowns.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {data.countdowns.slice(0, 3).map((c) => (
-            <span key={c.id} className="px-2.5 py-1 rounded-xl bg-white/15 text-sm font-bold">
+            <span key={c.id} className="px-2.5 py-1 rounded-xl bg-surface/15 text-sm font-bold">
               {c.emoji} {c.title} · <span className="text-amber-300">{daysLeftLabel(c.daysLeft)}</span>
             </span>
           ))}

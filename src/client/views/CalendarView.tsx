@@ -1,3 +1,4 @@
+import { personBg, personInk } from '../lib/personColors.js';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -443,8 +444,8 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         onClick={() => openNewEventForDay(day)}
         className={`flex flex-col h-full min-w-0 rounded-2xl border transition cursor-pointer overflow-hidden ${
           isToday
-            ? 'bg-white border-sky-300 ring-2 ring-sky-100 shadow-sm'
-            : 'bg-white/95 border-stone-200/90 shadow-2xs'
+            ? 'bg-surface border-sky-300 ring-2 ring-sky-100 shadow-sm'
+            : 'bg-surface/95 border-stone-200/90 shadow-2xs'
         }`}
       >
         {/* Day Header */}
@@ -751,7 +752,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     // Items that fit under the date row (multi-day bars and single events share the space).
     const capacity = Math.max(1, itemsThatFit(rowH - MONTH_HEADER_PX - 6, 40, 4));
     return (
-      <div className="h-full flex flex-col bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden" data-month-grid>
+      <div className="h-full flex flex-col bg-surface rounded-2xl border border-stone-200 shadow-2xs overflow-hidden" data-month-grid>
         {weekdayHeader}
         <div ref={monthBodyRef} className="flex-1 min-h-0 flex flex-col divide-y divide-stone-100">
           {Array.from({ length: monthGridInfo.numWeeks }, (_, w) => {
@@ -804,7 +805,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                         {moreCount > 0 && (
                           <span
                             data-more-chip
-                            className={`${showWeather ? '' : 'ml-auto'} px-2 h-6 rounded-full bg-slate-700 text-white text-[11px] font-bold flex items-center whitespace-nowrap`}
+                            className={`${showWeather ? '' : 'ml-auto'} px-2 h-6 rounded-full bg-inverse text-white text-[11px] font-bold flex items-center whitespace-nowrap`}
                           >
                             +{moreCount} more
                           </span>
@@ -835,7 +836,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
     const gridStart = startOfMonthGrid(anchorDate);
     return (
       <div className="h-full flex flex-col gap-2 min-h-0">
-        <div className="bg-white rounded-2xl border border-stone-200 shadow-2xs overflow-hidden shrink-0" data-month-grid>
+        <div className="bg-surface rounded-2xl border border-stone-200 shadow-2xs overflow-hidden shrink-0" data-month-grid>
           {weekdayHeader}
           <div className="grid grid-cols-7">
             {Array.from({ length: monthGridInfo.totalCells }, (_, idx) => {
@@ -889,7 +890,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             type="button"
             onClick={() => stepAnchor(-1)}
             aria-label="Previous"
-            className="w-10 h-10 min-w-[40px] rounded-xl bg-white border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95 shadow-2xs"
+            className="w-10 h-10 min-w-[40px] rounded-xl bg-surface border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95 shadow-2xs"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -897,7 +898,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             type="button"
             onClick={() => stepAnchor(1)}
             aria-label="Next"
-            className="w-10 h-10 min-w-[40px] rounded-xl bg-white border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95 shadow-2xs"
+            className="w-10 h-10 min-w-[40px] rounded-xl bg-surface border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95 shadow-2xs"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -921,7 +922,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                   if (key === 'month') setSelectedDay(anchorDate);
                 }}
                 className={`w-10 h-10 min-w-[40px] rounded-lg flex items-center justify-center transition ${
-                  phoneView === key ? 'bg-white text-slate-900 shadow-xs' : 'text-stone-500'
+                  phoneView === key ? 'bg-surface text-slate-900 shadow-xs' : 'text-stone-500'
                 }`}
               >
                 <Icon className="w-5 h-5" />
@@ -932,7 +933,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             type="button"
             onClick={() => setShowOptions(true)}
             aria-label="Calendar options"
-            className="w-10 h-10 min-w-[40px] rounded-xl bg-white border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95 shadow-2xs shrink-0"
+            className="w-10 h-10 min-w-[40px] rounded-xl bg-surface border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95 shadow-2xs shrink-0"
           >
             <MoreHorizontal className="w-5 h-5" />
           </button>
@@ -944,7 +945,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             type="button"
             onClick={() => stepAnchor(-1)}
             aria-label="Previous"
-            className="w-11 h-11 rounded-2xl bg-white border border-stone-200 flex items-center justify-center text-slate-700 hover:bg-stone-50 active:scale-95 shadow-2xs"
+            className="w-11 h-11 rounded-2xl bg-surface border border-stone-200 flex items-center justify-center text-slate-700 hover:bg-stone-50 active:scale-95 shadow-2xs"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
@@ -955,7 +956,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             className={`px-4 h-11 rounded-2xl border font-bold text-sm active:scale-95 shadow-2xs ${
               showingToday
                 ? 'bg-sky-50 border-sky-200 text-sky-700'
-                : 'bg-white border-stone-200 text-slate-700 hover:bg-stone-50'
+                : 'bg-surface border-stone-200 text-slate-700 hover:bg-stone-50'
             }`}
           >
             Today
@@ -964,7 +965,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             type="button"
             onClick={() => stepAnchor(1)}
             aria-label="Next"
-            className="w-11 h-11 rounded-2xl bg-white border border-stone-200 flex items-center justify-center text-slate-700 hover:bg-stone-50 active:scale-95 shadow-2xs"
+            className="w-11 h-11 rounded-2xl bg-surface border border-stone-200 flex items-center justify-center text-slate-700 hover:bg-stone-50 active:scale-95 shadow-2xs"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
@@ -998,7 +999,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 onClick={() => setSubView(key)}
                 className={`h-10 min-h-[40px] px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition flex items-center justify-center ${
                   subView === key
-                    ? 'bg-white text-slate-900 shadow-xs'
+                    ? 'bg-surface text-slate-900 shadow-xs'
                     : 'text-stone-600 hover:text-slate-900'
                 }`}
               >
@@ -1011,7 +1012,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             type="button"
             onClick={() => setShowOptions(true)}
             title="Choose what shows on the calendar"
-            className="h-11 min-w-[44px] px-3 rounded-2xl bg-white border border-stone-200 text-slate-700 font-bold text-sm flex items-center gap-2 shadow-2xs active:scale-95 shrink-0"
+            className="h-11 min-w-[44px] px-3 rounded-2xl bg-surface border border-stone-200 text-slate-700 font-bold text-sm flex items-center gap-2 shadow-2xs active:scale-95 shrink-0"
           >
             <SlidersHorizontal className="w-5 h-5" />
             <span className="hidden xl:inline">Filter</span>
@@ -1021,7 +1022,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             onClick={() => setCountdownSheet({})}
             title="Countdowns"
             aria-label="Countdowns"
-            className="h-11 min-w-[44px] px-3 rounded-2xl bg-white border border-stone-200 text-amber-600 font-bold text-sm flex items-center gap-2 shadow-2xs active:scale-95 shrink-0"
+            className="h-11 min-w-[44px] px-3 rounded-2xl bg-surface border border-stone-200 text-amber-600 font-bold text-sm flex items-center gap-2 shadow-2xs active:scale-95 shrink-0"
           >
             <Hourglass className="w-5 h-5" />
             <span className="hidden 2xl:inline text-slate-700">Countdowns</span>
@@ -1081,10 +1082,10 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 <div
                   key={member.id}
                   onClick={() => openNewEventForDay(anchorDate, member.id)}
-                  className="flex flex-col h-full rounded-2xl bg-white border border-stone-200/90 shadow-2xs overflow-hidden cursor-pointer"
+                  className="flex flex-col h-full rounded-2xl bg-surface border border-stone-200/90 shadow-2xs overflow-hidden cursor-pointer"
                 >
                   <div
-                    style={{ background: member.role === 'family' ? eventLook({ memberIds: [member.id], category: null }, members).background : member.colorBg, color: member.colorText }}
+                    style={{ background: member.role === 'family' ? eventLook({ memberIds: [member.id], category: null }, members).background : member.colorBg, color: personInk(member.colorText) }}
                     className="px-4 py-3.5 border-b border-stone-100 flex items-center justify-between"
                   >
                     <div className="flex items-center gap-2.5">
@@ -1123,7 +1124,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             <button
               type="button"
               onClick={goToday}
-              className="fixed left-4 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-30 h-11 px-4 rounded-full bg-white border border-stone-200 shadow-md font-bold text-sm text-sky-700 active:scale-95"
+              className="fixed left-4 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-30 h-11 px-4 rounded-full bg-surface border border-stone-200 shadow-md font-bold text-sm text-sky-700 active:scale-95"
             >
               Today
             </button>
@@ -1419,10 +1420,10 @@ const EventModal: React.FC<EventModalProps> = ({
   }, [mapsEnabled, allDay, location, dateStr, startTime]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-start md:items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-start md:items-center justify-center p-4 overflow-y-auto">
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-3xl shadow-2xl border border-stone-200 w-full max-w-xl p-6 space-y-4 my-6"
+        className="bg-surface rounded-3xl shadow-2xl border border-stone-200 w-full max-w-xl p-6 space-y-4 my-6"
       >
         <div className="flex items-center justify-between">
           <div>
@@ -1477,8 +1478,8 @@ const EventModal: React.FC<EventModalProps> = ({
                   style={
                     selected
                       ? {
-                          backgroundColor: m.colorBg,
-                          color: m.colorText,
+                          backgroundColor: personBg(m.colorBg),
+                          color: personInk(m.colorText),
                           borderColor: m.colorAccent,
                         }
                       : undefined
@@ -1794,7 +1795,7 @@ const EventModal: React.FC<EventModalProps> = ({
                     type="button"
                     onClick={() => setDriverMemberId(m.id || null)}
                     className={`h-10 min-h-[40px] px-3 rounded-xl text-xs font-bold border transition ${
-                      on ? 'bg-slate-800 text-white border-slate-800' : 'bg-stone-50 text-slate-700 border-stone-200'
+                      on ? 'bg-inverse text-white border-inverse' : 'bg-stone-50 text-slate-700 border-stone-200'
                     }`}
                   >
                     {m.emoji} {m.name}

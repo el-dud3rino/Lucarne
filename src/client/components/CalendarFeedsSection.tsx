@@ -51,7 +51,7 @@ export const CalendarFeedsSection: React.FC<{ members: FamilyMember[] }> = ({ me
   });
 
   return (
-    <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs" data-testid="calendar-feeds">
+    <section className="bg-surface rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs" data-testid="calendar-feeds">
       <div>
         <h3 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
           <Link2 className="w-5 h-5 text-teal-600" />
@@ -87,7 +87,7 @@ export const CalendarFeedsSection: React.FC<{ members: FamilyMember[] }> = ({ me
                 type="button"
                 aria-label={`Refresh ${f.name}`}
                 onClick={() => sync.mutate(f.id)}
-                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-white border border-stone-200 flex items-center justify-center"
+                className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-surface border border-stone-200 flex items-center justify-center"
               >
                 {sync.isPending && sync.variables === f.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
               </button>
@@ -108,7 +108,7 @@ export const CalendarFeedsSection: React.FC<{ members: FamilyMember[] }> = ({ me
                   type="button"
                   aria-pressed={f.category === cat}
                   onClick={() => update.mutate({ id: f.id, patch: { category: f.category === cat ? null : cat } })}
-                  className={`h-10 min-h-[40px] px-3 rounded-xl text-xs font-bold border ${f.category === cat ? 'bg-white shadow-2xs border-stone-300' : 'border-transparent text-stone-500'}`}
+                  className={`h-10 min-h-[40px] px-3 rounded-xl text-xs font-bold border ${f.category === cat ? 'bg-surface shadow-2xs border-stone-300' : 'border-transparent text-stone-500'}`}
                 >
                   {CATEGORY_STYLES[cat].icon} Treat as {CATEGORY_STYLES[cat].label.toLowerCase()}
                 </button>

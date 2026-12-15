@@ -1,3 +1,4 @@
+import { personBg, personInk } from '../lib/personColors.js';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api.js';
@@ -34,14 +35,14 @@ export const ItemTags: React.FC<{ item: ListItem; compact?: boolean; show?: 'due
             title={member.name}
             aria-label={member.name}
             className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold"
-            style={{ backgroundColor: member.colorBg, color: member.colorText }}
+            style={{ backgroundColor: personBg(member.colorBg), color: personInk(member.colorText) }}
           >
             {member.initial || member.name[0]}
           </span>
         ) : (
           <span
             className="text-xs font-bold rounded-full px-2 py-0.5 whitespace-nowrap"
-            style={{ backgroundColor: member.colorBg, color: member.colorText }}
+            style={{ backgroundColor: personBg(member.colorBg), color: personInk(member.colorText) }}
           >
             {member.name}
           </span>

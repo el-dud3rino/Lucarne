@@ -1,3 +1,4 @@
+import { personBg, personInk } from '../lib/personColors.js';
 import React, { useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -272,7 +273,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
             ? 'bg-stone-50/60 border-dashed border-stone-300 opacity-60'
             : done
             ? 'bg-stone-50/90 border-stone-200/80 opacity-65'
-            : 'bg-white border-stone-200 shadow-2xs hover:border-stone-300'
+            : 'bg-surface border-stone-200 shadow-2xs hover:border-stone-300'
         }`}
       >
         {/* Big Touch Check Circle */}
@@ -358,14 +359,14 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
             type="button"
             onClick={() => stepDay(-1)}
             aria-label="Previous day"
-            className="w-11 h-11 rounded-2xl bg-white border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95"
+            className="w-11 h-11 rounded-2xl bg-surface border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
           <button
             type="button"
             onClick={() => setActiveDate(new Date())}
-            className="px-4 h-11 rounded-2xl bg-white border border-stone-200 font-bold text-sm text-slate-700 active:scale-95"
+            className="px-4 h-11 rounded-2xl bg-surface border border-stone-200 font-bold text-sm text-slate-700 active:scale-95"
           >
             Today
           </button>
@@ -373,7 +374,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
             type="button"
             onClick={() => stepDay(1)}
             aria-label="Next day"
-            className="w-11 h-11 rounded-2xl bg-white border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95"
+            className="w-11 h-11 rounded-2xl bg-surface border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95"
           >
             <ChevronRight className="w-6 h-6" />
           </button>
@@ -402,7 +403,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
                 aria-selected={board === key}
                 onClick={() => setBoard(key)}
                 className={`h-10 min-h-[40px] px-3.5 rounded-xl text-sm font-bold whitespace-nowrap transition ${
-                  board === key ? 'bg-white text-slate-900 shadow-xs' : 'text-stone-600 hover:text-slate-900'
+                  board === key ? 'bg-surface text-slate-900 shadow-xs' : 'text-stone-600 hover:text-slate-900'
                 }`}
               >
                 {label}
@@ -413,7 +414,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
           <button
             type="button"
             onClick={() => setKidPicker(true)}
-            className="h-11 px-4 rounded-2xl bg-white border border-stone-200 text-slate-700 font-bold text-sm flex items-center gap-2 active:scale-95 shrink-0"
+            className="h-11 px-4 rounded-2xl bg-surface border border-stone-200 text-slate-700 font-bold text-sm flex items-center gap-2 active:scale-95 shrink-0"
             title="Big, simple screen for one child"
           >
             <Baby className="w-5 h-5 text-pink-500" />
@@ -478,7 +479,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
                 aria-selected={sel}
                 onClick={() => setPhoneMemberId(m.id)}
                 className={`shrink-0 min-w-[64px] min-h-[64px] px-2 py-1.5 rounded-2xl flex flex-col items-center gap-1 transition ${
-                  sel ? 'bg-white shadow-xs ring-2' : 'opacity-80'
+                  sel ? 'bg-surface shadow-xs ring-2' : 'opacity-80'
                 }`}
                 style={sel ? ({ ['--tw-ring-color' as string]: m.colorAccent } as React.CSSProperties) : undefined}
               >
@@ -488,7 +489,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
                 >
                   {m.emoji}
                   {isAway && (
-                    <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white text-sky-600 flex items-center justify-center shadow">
+                    <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-surface text-sky-600 flex items-center justify-center shadow">
                       <Plane className="w-3 h-3" />
                     </span>
                   )}
@@ -505,7 +506,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
             aria-selected={phoneSelected === 'shared'}
             onClick={() => setPhoneMemberId('shared')}
             className={`shrink-0 min-w-[64px] min-h-[64px] px-2 py-1.5 rounded-2xl flex flex-col items-center gap-1 transition ${
-              phoneSelected === 'shared' ? 'bg-white shadow-xs ring-2 ring-purple-500' : 'opacity-80'
+              phoneSelected === 'shared' ? 'bg-surface shadow-xs ring-2 ring-purple-500' : 'opacity-80'
             }`}
           >
             <span className="w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center">
@@ -540,10 +541,10 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
           return (
             <div
               key={member.id}
-              className="flex flex-col h-full min-h-0 rounded-2xl bg-white border border-stone-200/90 shadow-2xs overflow-hidden"
+              className="flex flex-col h-full min-h-0 rounded-2xl bg-surface border border-stone-200/90 shadow-2xs overflow-hidden"
             >
               <div
-                style={{ backgroundColor: member.colorBg, color: member.colorText }}
+                style={{ backgroundColor: personBg(member.colorBg), color: personInk(member.colorText) }}
                 className="px-4 py-3.5 border-b border-stone-100"
               >
                 <div className="flex items-center justify-between">
@@ -566,7 +567,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
                   {!awayInfo && <span className="text-sm font-extrabold">{pct}%</span>}
                 </div>
                 {!awayInfo && (
-                  <div className="mt-2.5 h-2 rounded-full bg-white/70 overflow-hidden">
+                  <div className="mt-2.5 h-2 rounded-full bg-surface/70 overflow-hidden">
                     <div
                       style={{ width: `${pct}%`, backgroundColor: member.colorAccent }}
                       className="h-full rounded-full transition-all duration-300"
@@ -600,7 +601,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
 
         {/* Up for grabs: shared chores plus chores of anyone away */}
         {(!isPhone || phoneSelected === 'shared') && (
-        <div className="flex flex-col h-full min-h-0 rounded-2xl bg-white border border-stone-200/90 shadow-2xs overflow-hidden">
+        <div className="flex flex-col h-full min-h-0 rounded-2xl bg-surface border border-stone-200/90 shadow-2xs overflow-hidden">
           <div className="px-4 py-3.5 bg-purple-50 text-purple-950 border-b border-purple-100">
             <div className="flex items-center gap-2.5">
               <span className="w-10 h-10 rounded-full bg-purple-600 text-white text-lg flex items-center justify-center shadow-2xs">
@@ -633,8 +634,8 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
 
       {/* "Who Did It?" Quick Picker for Shared Chores */}
       {claimingChore && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl shadow-2xl border border-stone-200 max-w-md w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface rounded-3xl shadow-2xl border border-stone-200 max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xl font-extrabold text-slate-800">
                 Who completed "{claimingChore.title}"?
@@ -659,7 +660,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
                     });
                     setClaimingChore(null);
                   }}
-                  style={{ backgroundColor: m.colorBg, color: m.colorText }}
+                  style={{ backgroundColor: personBg(m.colorBg), color: personInk(m.colorText) }}
                   className="p-4 rounded-2xl font-extrabold text-lg flex items-center gap-3 active:scale-95 transition shadow-2xs"
                 >
                   <span className="text-2xl">{m.emoji}</span>
@@ -685,7 +686,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({ members, selectedMemberI
                   setKidPicker(false);
                   setKidMember(m);
                 }}
-                style={{ backgroundColor: m.colorBg, color: m.colorText }}
+                style={{ backgroundColor: personBg(m.colorBg), color: personInk(m.colorText) }}
                 className="p-5 rounded-2xl font-extrabold text-xl flex items-center gap-3 active:scale-95 transition shadow-2xs"
               >
                 <span className="text-4xl">{m.emoji}</span>
@@ -748,7 +749,7 @@ const ChoreModal: React.FC<ChoreModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-start md:items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-start md:items-center justify-center p-4 overflow-y-auto">
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -765,7 +766,7 @@ const ChoreModal: React.FC<ChoreModalProps> = ({
             stars,
           });
         }}
-        className="bg-white rounded-3xl shadow-2xl border border-stone-200 max-w-lg w-full p-6 space-y-4 my-6"
+        className="bg-surface rounded-3xl shadow-2xl border border-stone-200 max-w-lg w-full p-6 space-y-4 my-6"
       >
         <div className="flex items-center justify-between">
           <h3 className="text-xl font-extrabold text-slate-800">

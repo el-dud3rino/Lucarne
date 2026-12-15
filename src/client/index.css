@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+/*
+ * Theme roles. Components use these for colors that mean one thing ("a card") rather than a
+ * shade ("white"), so a theme can change them independently. Themes (see THEMES.md) override
+ * these and any Tailwind palette variable (--color-sky-600, ...) in their theme.css.
+ * Values are literal (not var(--color-slate-900)) so remapping the palette doesn't move them.
+ */
+@theme {
+  --color-canvas: #faf8f5;          /* page background */
+  --color-surface: #ffffff;         /* cards, panels, inputs */
+  --color-panel: #efece6;           /* on-screen keyboard tray */
+  --color-inverse: oklch(20.8% 0.042 265.755);       /* dark buttons and selected chips (white text) */
+  --color-inverse-hover: oklch(27.9% 0.041 260.031);
+  --color-scrim: oklch(20.8% 0.042 265.755);         /* dimmed backdrop behind dialogs (used at /40) */
+  --color-backdrop: oklch(14.7% 0.004 49.25);        /* behind photos on the frame */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+}
+
 @layer base {
   * {
     -webkit-tap-highlight-color: transparent;
@@ -13,9 +30,9 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #faf8f5;
-    color: #1e293b;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background-color: var(--color-canvas);
+    color: var(--color-slate-800);
+    font-family: var(--font-sans);
     user-select: none;
   }
 

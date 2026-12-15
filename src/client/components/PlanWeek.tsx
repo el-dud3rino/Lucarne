@@ -129,7 +129,7 @@ export const PlanWeekSheet: React.FC<{
           {plan.map((p, i) => {
             const r = byId.get(p.recipeId);
             return (
-              <div key={p.dateStr} className={`rounded-2xl border p-2.5 flex items-center gap-3 ${p.include ? 'border-emerald-200 bg-white' : 'border-stone-200 bg-stone-50 opacity-60'}`}>
+              <div key={p.dateStr} className={`rounded-2xl border p-2.5 flex items-center gap-3 ${p.include ? 'border-emerald-200 bg-surface' : 'border-stone-200 bg-stone-50 opacity-60'}`}>
                 <input
                   type="checkbox"
                   checked={p.include}

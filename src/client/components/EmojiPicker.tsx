@@ -128,14 +128,14 @@ export const EmojiPickerButton: React.FC<EmojiPickerButtonProps> = ({
 
       {open && (
         <div
-          className="fixed inset-0 z-[80] bg-slate-900/40 flex items-end md:items-center justify-center p-0 md:p-6"
+          className="fixed inset-0 z-[80] bg-scrim/40 flex items-end md:items-center justify-center p-0 md:p-6"
           onClick={() => setOpen(false)}
         >
           <div
             role="dialog"
             aria-label={label}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white w-full md:max-w-xl rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col max-h-[80vh]"
+            className="bg-surface w-full md:max-w-xl rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col max-h-[80vh]"
           >
             <div className="flex items-center justify-between px-4 pt-4 pb-2">
               <div className="font-extrabold text-slate-800">Pick an emoji</div>

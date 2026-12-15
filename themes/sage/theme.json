@@ -1,0 +1,8 @@
+{
+  "id": "sage",
+  "name": "Sage",
+  "author": "Lucarne",
+  "description": "Soft green-gray paper with teal accents. A calm, light kitchen look.",
+  "mode": "light",
+  "preview": { "canvas": "#eef2ec", "surface": "#fbfcfa", "ink": "#1e293b", "accent": "#0d9488" }
+}

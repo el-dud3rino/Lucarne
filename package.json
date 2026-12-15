@@ -25,7 +25,9 @@
     "keep:setup": "node scripts/keep-setup.mjs",
     "keep:login": "node scripts/keep-login.mjs",
     "demo:seed": "tsx scripts/demo-seed.ts",
-    "demo:screenshots": "tsx scripts/demo-screenshots.ts"
+    "demo:screenshots": "tsx scripts/demo-screenshots.ts",
+    "theme:check": "node --import tsx scripts/theme-check.ts",
+    "theme:night": "node scripts/generate-night-theme.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
