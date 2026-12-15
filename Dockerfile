@@ -15,9 +15,18 @@ WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3001 \
     DATA_DIR=/app/data
+# Optional Google Keep sync: Python + the keep-bridge venv at the path the server looks for.
+COPY keep-bridge/requirements.txt keep-bridge/
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3 python3-venv \
+ && rm -rf /var/lib/apt/lists/* \
+ && python3 -m venv keep-bridge/.venv \
+ && keep-bridge/.venv/bin/pip install --no-cache-dir --disable-pip-version-check -q -r keep-bridge/requirements.txt
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
+COPY keep-bridge/keep_bridge.py keep-bridge/login.py keep-bridge/
+COPY scripts/keep-login.mjs scripts/
 COPY .env.example README.md LICENSE ./
 RUN mkdir -p /app/data && chown -R node:node /app/data
 USER node
