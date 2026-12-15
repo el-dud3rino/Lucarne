@@ -92,7 +92,10 @@ const SCOPES = [
   'profile',
   'https://www.googleapis.com/auth/calendar',
   'https://www.googleapis.com/auth/photospicker.mediaitems.readonly',
+  'https://www.googleapis.com/auth/tasks',
 ].join(' ');
+
+export const TASKS_SCOPE = 'https://www.googleapis.com/auth/tasks';
 
 export function buildGoogleAuthUrl(origin: string): string {
   const { clientId, redirectUri } = getGoogleOAuthConfig(origin);
@@ -104,6 +107,7 @@ export function buildGoogleAuthUrl(origin: string): string {
     redirect_uri: redirectUri,
     response_type: 'code',
     scope: SCOPES,
+    include_granted_scopes: 'true',
     access_type: 'offline',
     prompt: 'consent select_account',
   });
@@ -131,6 +135,7 @@ export async function exchangeCodeAndSaveAccount(code: string, origin: string): 
     access_token: string;
     refresh_token?: string;
     expires_in: number;
+    scope?: string;
   };
 
   const userRes = await fetch(`${getGoogleApiBaseUrl()}/oauth2/v2/userinfo`, {
@@ -154,9 +159,10 @@ export async function exchangeCodeAndSaveAccount(code: string, origin: string): 
   const expiryDate = Date.now() + (tokens.expires_in - 60) * 1000;
 
   db.prepare(
-    `INSERT INTO google_accounts (id, email, display_name, avatar_url, access_token, refresh_token, expiry_date, sync_status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'ok')
+    `INSERT INTO google_accounts (id, email, display_name, avatar_url, access_token, refresh_token, expiry_date, sync_status, granted_scopes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'ok', ?)
      ON CONFLICT(email) DO UPDATE SET
+       granted_scopes = COALESCE(excluded.granted_scopes, google_accounts.granted_scopes),
        display_name = excluded.display_name,
        avatar_url = excluded.avatar_url,
        access_token = excluded.access_token,
@@ -171,7 +177,8 @@ export async function exchangeCodeAndSaveAccount(code: string, origin: string): 
     profile.picture || null,
     tokens.access_token,
     refreshToken,
-    expiryDate
+    expiryDate,
+    tokens.scope ?? null
   );
 
   await discoverAccountCalendars(accountId);
@@ -180,7 +187,7 @@ export async function exchangeCodeAndSaveAccount(code: string, origin: string): 
   return accountId;
 }
 
-async function getValidAccessToken(accountId: string): Promise<string> {
+export async function getValidAccessToken(accountId: string): Promise<string> {
   const acc = db
     .prepare('SELECT * FROM google_accounts WHERE id = ?')
     .get(accountId) as
@@ -214,13 +221,11 @@ async function getValidAccessToken(accountId: string): Promise<string> {
   if (!res.ok) {
     throw await googleApiError('Google sign-in refresh', res);
   }
-  const data = (await res.json()) as { access_token: string; expires_in: number };
+  const data = (await res.json()) as { access_token: string; expires_in: number; scope?: string };
   const expiry = Date.now() + (data.expires_in - 60) * 1000;
-  db.prepare('UPDATE google_accounts SET access_token = ?, expiry_date = ? WHERE id = ?').run(
-    data.access_token,
-    expiry,
-    accountId
-  );
+  db.prepare(
+    'UPDATE google_accounts SET access_token = ?, expiry_date = ?, granted_scopes = COALESCE(?, granted_scopes) WHERE id = ?'
+  ).run(data.access_token, expiry, data.scope ?? null, accountId);
   return data.access_token;
 }
 

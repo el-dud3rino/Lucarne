@@ -1,3 +1,4 @@
+import { ItemTags } from '../components/ItemTags.js';
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRightLeft, Check, ChevronDown, ListOrdered, Plus, ShoppingCart, Trash2, Sparkles, Settings2, X } from 'lucide-react';
@@ -609,6 +610,7 @@ export const ListsView: React.FC = () => {
                     >
                       {item.text}
                     </span>
+                    <ItemTags item={item} />
                   </div>
                 ))}
               </div>

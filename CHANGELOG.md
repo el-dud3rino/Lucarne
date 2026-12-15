@@ -6,6 +6,10 @@ The release workflow stops if the tagged version has no section.
 
 ## [Unreleased]
 
+### Added
+- Google Tasks: turn it on per Google account in Settings, and open tasks come into a To-Do list, tagged with whose they are (the account owner, such as Dad) and showing due dates. Checking off, un-checking, renaming or deleting one on the wall does the same in Google. Accounts linked earlier need to be linked once more to allow Tasks, and the Google Tasks API must be enabled in your Google Cloud project.
+- To-do items show their due date and whose they are, on the Lists page and on Home.
+
 ### Fixed
 - Google Calendar: events deleted in Google could stay on the wall. Deleting a whole repeating event now removes all of its days. Each calendar also does a full check once a day (and whenever Google asks for one), which removes anything Google no longer has. If Google ever returns an empty calendar while the wall still has events, nothing is removed and Settings shows a sync problem instead.
 

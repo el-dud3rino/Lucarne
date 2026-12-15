@@ -122,6 +122,7 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
 - **Store order:** arrange the aisles in the order you walk your store.
 - Tap an aisle to collapse it (each device remembers), and checked items tuck into a **Completed** section you can show or hide.
 - **Usual items:** one-tap tiles for what your family adds most often (learned from the list, and never from recipe ingredients). Items already on the list are hidden, and **Edit** removes a tile.
+- **Google Tasks:** turn it on for a linked Google account in Settings, and its open tasks come into a **To-Do** list, tagged with the person they belong to (for example Dad), with due dates ("Overdue", "Due today", "Due Fri"). Tasks with a due date sort first. Checking one off, un-checking, renaming or deleting it on the wall does the same in Google, and changes made in Google show up within two minutes. To-dos added in Lucarne stay in Lucarne.
 - Live updates between the wall and phones.
 
 **Meals**
@@ -160,7 +161,7 @@ One Node.js process serves the API, the web app, and a live update stream, backe
 |---|---|
 | Server | Node.js 24, [Hono](https://hono.dev), built-in `node:sqlite` (WAL), Server-Sent Events |
 | Web app | React 19, Vite, Tailwind CSS v4, TanStack Query, lucide icons |
-| Integrations | Google Calendar API, Google Photos Picker API, Open-Meteo weather and place lookup, optional Google Maps (Places API (New) + Routes API), optional Gemini; optional Python helper for Google Keep |
+| Integrations | Google Calendar API, Google Photos Picker API, Google Tasks API, Open-Meteo weather and place lookup, optional Google Maps (Places API (New) + Routes API), optional Gemini; optional Python helper for Google Keep |
 
 Everything works offline except syncing with Google and calendar links, the weather, and the Gemini features (Magic Import, meal search, AI week planning).
 
@@ -215,7 +216,7 @@ The wall display itself (Chromium in kiosk mode) runs outside Docker. Follow ste
 Each Lucarne install uses **its own** free Google Cloud project, so your data and API access stay yours. This takes about 10 minutes, once.
 
 1. **Create a project** at https://console.cloud.google.com.
-2. **Enable two APIs** (APIs & Services → Library): **Google Calendar API** and **Photos Picker API**.
+2. **Enable three APIs** (APIs & Services → Library): **Google Calendar API**, **Photos Picker API** and **Google Tasks API**.
 3. **Set up the sign-in screen** (Google Auth Platform → Get started): choose app name "Lucarne", your email as support and developer contact, and **External** as the user type.
    - Don't upload a logo; that triggers Google's review process.
 4. **Add Branding links.** Google requires a **home page** and **privacy policy** link before it will let you publish. Simplest option: fork this repo, enable GitHub Pages from the `/docs` folder (Settings → Pages), and use:
@@ -234,6 +235,7 @@ Each Lucarne install uses **its own** free Google Cloud project, so your data an
    GOOGLE_REDIRECT_URI=http://localhost:3001/api/google/callback
    ```
 8. Restart Lucarne, then open **Settings → Link Google Account**. On Google's permission screen, **make sure every checkbox is ticked**. Repeat for each family member's account, then tap the people each calendar belongs to.
+9. Optional: under **Google Tasks** in Settings, turn tasks on for an account and pick whose they are. An account linked before Lucarne supported Tasks shows **Allow Google Tasks** instead: tap it and sign in with that account again (nothing else changes).
 
 > **Why localhost?** Google only allows plain `http://` sign-in redirects to `localhost`. Link accounts from a browser **on the Lucarne computer itself**, or from a laptop through an SSH tunnel to the Pi (see [below](#5-link-google-accounts-on-the-pi)).
 
@@ -501,7 +503,7 @@ Lucarne stands on the shoulders of these projects. Thank you!
 
 **Data & services**
 - Weather data by [**Open-Meteo.com**](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Google Calendar API and Google Photos Picker API.
+- Google Calendar API, Google Tasks API and Google Photos Picker API.
 
 **Built with:** [Node.js](https://nodejs.org), [Hono](https://hono.dev), [React](https://react.dev), [Vite](https://vite.dev), [Tailwind CSS](https://tailwindcss.com), [TanStack Query](https://tanstack.com/query), [Lucide](https://lucide.dev) icons, [Cheerio](https://cheerio.js.org), [Google Gen AI SDK](https://github.com/googleapis/js-genai), and [Playwright](https://playwright.dev), plus [cage](https://github.com/cage-kiosk/cage) and Chromium for the kiosk.
 

@@ -23,6 +23,13 @@ export interface GoogleAccountInfo {
   lastSyncedAt: string | null;
   syncStatus: 'idle' | 'syncing' | 'ok' | 'error';
   syncError: string | null;
+  /** Google Tasks: allowed by the account's sign-in, turned on, and where tasks go. */
+  tasksAllowed: boolean;
+  tasksEnabled: boolean;
+  tasksListId: string | null;
+  tasksMemberId: string | null;
+  tasksLastSyncedAt: string | null;
+  tasksSyncError: string | null;
 }
 
 export interface CalendarSource {
@@ -325,6 +332,10 @@ export interface ListItem {
   checked: boolean;
   addedByMemberId: string | null;
   recipeSourceTitle: string | null;
+  /** YYYY-MM-DD, from Google Tasks. */
+  dueDate?: string | null;
+  /** Imported from Google Tasks (checking it off there or here keeps both in step). */
+  fromGoogleTasks?: boolean;
   updatedAt: string;
 }
 
