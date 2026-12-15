@@ -55,3 +55,10 @@ test('weather hint picks the most useful advice', () => {
   assert.match(weatherHint({ hi: 33, lo: 22, precipChance: 0, code: 0 }, 'C')!, /Hot/);
   assert.equal(weatherHint(undefined, 'F'), null);
 });
+
+test('formatDrive: minutes, hours, and hours with minutes', async () => {
+  const { formatDrive } = await import('../../src/shared/driveTime.js');
+  assert.equal(formatDrive(25), '25 min');
+  assert.equal(formatDrive(60), '1 h');
+  assert.equal(formatDrive(390), '6 h 30 min');
+});

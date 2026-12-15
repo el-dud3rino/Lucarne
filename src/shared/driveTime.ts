@@ -26,3 +26,11 @@ export function effectiveTravelMinutes(manual: number | null | undefined, auto: 
 export function addressKey(address: string): string {
   return address.trim().toLowerCase().replace(/\s+/g, ' ');
 }
+
+/** "45 min", "2 h", "6 h 30 min" */
+export function formatDrive(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}

@@ -6,6 +6,7 @@ import { toDateStr, formatTimeShort } from '../lib/dates.js';
 import { DayWeather, useDailyForecast } from '../lib/weather.js';
 import { eventLook, memberSwatch } from '../lib/eventColors.js';
 import { useNow, useToday } from '../components/TodayBar.js';
+import { DriveLine } from '../components/DriveLine.js';
 import { CATEGORY_STYLES } from '../../shared/eventCategories.js';
 import { choreAppliesToDate } from '../../shared/chores.js';
 import { effectiveChores, type AwayEntry } from '../../shared/away.js';
@@ -206,6 +207,7 @@ const TodayColumn: React.FC<{
                       <MapPin className="w-3 h-3 shrink-0" /> <span className="truncate">{ev.location}</span>
                     </div>
                   )}
+                  {!past && <DriveLine event={ev} members={members} className="mt-0.5" />}
                 </button>
               </div>
             </React.Fragment>

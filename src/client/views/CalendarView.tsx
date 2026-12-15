@@ -34,7 +34,8 @@ import {
 } from '../../shared/calendarLayout.js';
 import { apiFetch } from '../lib/api.js';
 import { PlaceInput } from '../components/PlaceInput.js';
-import { isFullAddress } from '../../shared/driveTime.js';
+import { formatDrive, isFullAddress } from '../../shared/driveTime.js';
+import { DriveLine } from '../components/DriveLine.js';
 import { eventLook, memberSwatch } from '../lib/eventColors.js';
 import { DayWeather, useDailyForecast } from '../lib/weather.js';
 import { CATEGORY_STYLES, EVENT_CATEGORIES, type EventCategory } from '../../shared/eventCategories.js';
@@ -421,15 +422,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             <span className="truncate">{ev.location}</span>
           </div>
         )}
-        {(Boolean(ev.driverMemberId) || (ev.travelMinutes ?? 0) > 0) && (
-          <div className="text-xs opacity-80 mt-1 flex items-center gap-1 font-semibold">
-            <Car className="w-3 h-3 shrink-0" />
-            <span className="truncate">
-              {ev.driverMemberId && memberMap.get(ev.driverMemberId) ? `${memberMap.get(ev.driverMemberId)!.name} driving` : 'Drive'}
-              {ev.travelMinutes ? ` · ${formatDrive(ev.travelMinutes)} · leave ${formatTimeShort(new Date(Date.parse(ev.startIso) - ev.travelMinutes * 60_000).toISOString())}` : ''}
-            </span>
-          </div>
-        )}
+        <DriveLine event={ev} members={members} className="mt-1" />
       </button>
     );
   };
@@ -1291,14 +1284,6 @@ function localIso(dateStr: string, time: string): string {
 }
 
 const TRAVEL_CHOICES = [0, 10, 15, 20, 30, 45, 60];
-
-/** "45 min", "2 h", "6 h 30 min" */
-export function formatDrive(minutes: number): string {
-  if (minutes < 60) return `${minutes} min`;
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  return m ? `${h} h ${m} min` : `${h} h`;
-}
 
 const EventModal: React.FC<EventModalProps> = ({
   draft,
