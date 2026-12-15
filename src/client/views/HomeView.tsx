@@ -1,3 +1,4 @@
+import { ItemTags } from '../components/ItemTags.js';
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, Check, ChevronRight, ListChecks, MapPin, Plus, Sparkles, Star, UtensilsCrossed } from 'lucide-react';
@@ -579,10 +580,14 @@ const ListColumn: React.FC<{ list: TaskList }> = ({ list }) => {
             >
               {item.checked && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
             </span>
-            <span className={`flex-1 min-w-0 text-sm font-semibold truncate ${item.checked ? 'line-through text-stone-400' : 'text-slate-800'}`}>
-              {item.text}
+            <span className="flex-1 min-w-0 flex flex-col items-start gap-0.5">
+              <span className={`w-full text-sm font-semibold truncate ${item.checked ? 'line-through text-stone-400' : 'text-slate-800'}`}>
+                {item.text}
+              </span>
+              {!list.isGrocery && item.dueDate && !item.checked && <ItemTags item={item} compact show="due" />}
             </span>
             {item.quantity && <span className="text-[11px] font-bold text-stone-400 shrink-0">{item.quantity}</span>}
+            {!list.isGrocery && <ItemTags item={item} compact show="member" />}
           </button>
         ))}
         {open.length === 0 && <div className="text-xs font-semibold text-stone-400 px-1 py-3 text-center">All clear ✨</div>}

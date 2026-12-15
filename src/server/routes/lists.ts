@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { db } from '../db/connection.js';
 import { broadcastInvalidate } from '../sse.js';
 import { scheduleKeepSync } from '../services/keepSync.js';
+import { markTaskItemDirty, queueTaskChangeForDeletedItems } from '../services/googleTasks.js';
 import { aisleFor, rememberAisle } from '../services/aisles.js';
 import { classifyGroceryItem } from '../../shared/groceryClassifier.js';
 import {
@@ -80,6 +81,8 @@ function mapItemRow(row: Record<string, unknown>): ListItem {
     checked: Boolean(row.checked),
     addedByMemberId: row.added_by_member_id ? String(row.added_by_member_id) : null,
     recipeSourceTitle: row.recipe_source_title ? String(row.recipe_source_title) : null,
+    dueDate: row.due_date ? String(row.due_date) : null,
+    fromGoogleTasks: Boolean(row.from_google_tasks),
     updatedAt: String(row.updated_at),
   };
 }
@@ -165,8 +168,10 @@ listsRouter.put('/:id', async (c) => {
 
 listsRouter.delete('/:id', (c) => {
   const id = c.req.param('id');
+  // Deleting the list Google Tasks fill turns that off (nothing is deleted in Google).
+  db.prepare('UPDATE google_accounts SET tasks_enabled = 0, tasks_list_id = NULL WHERE tasks_list_id = ?').run(id);
   db.prepare('DELETE FROM lists WHERE id = ?').run(id);
-  broadcastInvalidate(['lists']);
+  broadcastInvalidate(['lists', 'settings']);
   return c.json({ ok: true });
 });
 
@@ -174,7 +179,9 @@ listsRouter.get('/:id/items', (c) => {
   const listId = c.req.param('id');
   const rows = db
     .prepare(
-      'SELECT * FROM list_items WHERE list_id = ? ORDER BY checked ASC, updated_at DESC'
+      `SELECT li.*, EXISTS (SELECT 1 FROM google_task_links g WHERE g.item_id = li.id) AS from_google_tasks
+       FROM list_items li WHERE li.list_id = ?
+       ORDER BY li.checked ASC, (li.due_date IS NULL) ASC, li.due_date ASC, li.updated_at DESC`
     )
     .all(listId) as Record<string, unknown>[];
   return c.json(rows.map(mapItemRow));
@@ -281,6 +288,12 @@ listsRouter.put('/items/:itemId', async (c) => {
     nowIso,
     itemId
   );
+  if (
+    (body.text !== undefined && body.text.trim() !== String(existing.text)) ||
+    (body.checked !== undefined && (body.checked ? 1 : 0) !== Number(existing.checked))
+  ) {
+    markTaskItemDirty(itemId);
+  }
 
   broadcastInvalidate(['lists']);
     scheduleKeepSync();
@@ -293,6 +306,7 @@ listsRouter.put('/items/:itemId', async (c) => {
 
 listsRouter.delete('/items/:itemId', (c) => {
   const itemId = c.req.param('itemId');
+  queueTaskChangeForDeletedItems([itemId]);
   db.prepare('DELETE FROM list_items WHERE id = ?').run(itemId);
   broadcastInvalidate(['lists']);
     scheduleKeepSync();
@@ -301,6 +315,8 @@ listsRouter.delete('/items/:itemId', (c) => {
 
 listsRouter.post('/:id/clear-checked', (c) => {
   const listId = c.req.param('id');
+  const cleared = db.prepare('SELECT id FROM list_items WHERE list_id = ? AND checked = 1').all(listId) as Array<{ id: string }>;
+  queueTaskChangeForDeletedItems(cleared.map((r) => r.id));
   db.prepare('DELETE FROM list_items WHERE list_id = ? AND checked = 1').run(listId);
   broadcastInvalidate(['lists']);
     scheduleKeepSync();

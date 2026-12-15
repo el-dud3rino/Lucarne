@@ -569,6 +569,59 @@ export const migrations: Migration[] = [
       }
     },
   },
+  {
+    version: 15,
+    name: '015_google_tasks',
+    up: (d: DatabaseSync) => {
+      const has = (table: string, col: string) =>
+        (d.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).some((c) => c.name === col);
+      const addCol = (table: string, col: string, def: string) => {
+        if (!has(table, col)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+      };
+      // What the account allowed when it was linked (space-separated). NULL = linked before we
+      // recorded it, so Tasks must be allowed by linking again.
+      addCol('google_accounts', 'granted_scopes', 'TEXT DEFAULT NULL');
+      addCol('google_accounts', 'tasks_enabled', 'INTEGER NOT NULL DEFAULT 0');
+      addCol('google_accounts', 'tasks_list_id', 'TEXT DEFAULT NULL');
+      addCol('google_accounts', 'tasks_member_id', 'TEXT DEFAULT NULL');
+      addCol('google_accounts', 'tasks_last_synced_at', 'TEXT DEFAULT NULL');
+      addCol('google_accounts', 'tasks_sync_error', 'TEXT DEFAULT NULL');
+      addCol('list_items', 'due_date', 'TEXT DEFAULT NULL');
+      d.exec(`
+        CREATE TABLE IF NOT EXISTS google_task_links (
+          item_id TEXT PRIMARY KEY REFERENCES list_items(id) ON DELETE CASCADE,
+          account_id TEXT NOT NULL REFERENCES google_accounts(id) ON DELETE CASCADE,
+          tasklist_id TEXT NOT NULL,
+          task_id TEXT NOT NULL,
+          last_title TEXT NOT NULL DEFAULT '',
+          last_status TEXT NOT NULL DEFAULT 'needsAction',
+          last_due TEXT DEFAULT NULL,
+          dirty INTEGER NOT NULL DEFAULT 0,
+          UNIQUE(account_id, task_id)
+        );
+        CREATE TABLE IF NOT EXISTS google_task_outbox (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          account_id TEXT NOT NULL REFERENCES google_accounts(id) ON DELETE CASCADE,
+          tasklist_id TEXT NOT NULL,
+          task_id TEXT NOT NULL,
+          op TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        );
+      `);
+    },
+  },
+  {
+    version: 16,
+    name: '016_google_tasks_horizon',
+    up: (d: DatabaseSync) => {
+      // Only tasks due within this many days come onto the wall (0 = any time). Overdue tasks
+      // and tasks without a due date always do.
+      const cols = d.prepare('PRAGMA table_info(google_accounts)').all() as Array<{ name: string }>;
+      if (!cols.some((c) => c.name === 'tasks_horizon_days')) {
+        d.exec('ALTER TABLE google_accounts ADD COLUMN tasks_horizon_days INTEGER NOT NULL DEFAULT 28');
+      }
+    },
+  },
 ];
 
 export function initSchema(): void {

@@ -36,6 +36,9 @@ keepRouter.put('/links/:listId', async (c) => {
   if (!body.keepNoteId) return c.json({ error: 'keepNoteId required' }, 400);
   const list = db.prepare('SELECT id FROM lists WHERE id = ?').get(listId);
   if (!list) return c.json({ error: 'List not found' }, 404);
+  if (db.prepare('SELECT 1 FROM google_accounts WHERE tasks_enabled = 1 AND tasks_list_id = ?').get(listId)) {
+    return c.json({ error: 'This list already syncs with Google Tasks, so it can\'t also sync with Keep.' }, 400);
+  }
   linkKeepNote(listId, body.keepNoteId, body.keepNoteTitle || '');
   await syncKeepLists(true);
   return c.json(fullStatus());

@@ -1,3 +1,4 @@
+import { ItemTags } from '../components/ItemTags.js';
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRightLeft, Check, ChevronDown, ListOrdered, Plus, ShoppingCart, Trash2, Sparkles, Settings2, X } from 'lucide-react';
@@ -609,6 +610,7 @@ export const ListsView: React.FC = () => {
                     >
                       {item.text}
                     </span>
+                    <ItemTags item={item} />
                   </div>
                 ))}
               </div>
@@ -733,15 +735,17 @@ const EditListModal: React.FC<{
           </div>
         </div>
 
-        <label className="flex items-center gap-2.5 text-sm font-bold text-slate-700 cursor-pointer pt-1">
-          <input
-            type="checkbox"
-            checked={isGrocery}
-            onChange={(e) => setIsGrocery(e.target.checked)}
-            className="w-5 h-5 rounded"
-          />
-          Group by grocery aisles (Produce, Dairy, Meat...)
-        </label>
+        {list.isGrocery && (
+          <label className="flex items-center gap-2.5 text-sm font-bold text-slate-700 cursor-pointer pt-1">
+            <input
+              type="checkbox"
+              checked={isGrocery}
+              onChange={(e) => setIsGrocery(e.target.checked)}
+              className="w-5 h-5 rounded"
+            />
+            Group by grocery aisles (Produce, Dairy, Meat...)
+          </label>
+        )}
 
         <div className="flex items-center justify-between pt-3 border-t border-stone-100">
           {confirmDelete ? (

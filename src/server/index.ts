@@ -20,6 +20,7 @@ import { handleGoogleOAuthCallbackRoute, settingsRouter } from './routes/setting
 import { syncAllEnabledCalendars } from './services/google.js';
 import { keepRouter } from './routes/keep.js';
 import { startKeepSyncLoop } from './services/keepSync.js';
+import { syncGoogleTasks } from './services/googleTasks.js';
 import { startSharedAlbumLoop } from './services/sharedAlbums.js';
 import { startIcsFeedLoop } from './services/icsFeeds.js';
 import { countdownsRouter } from './routes/countdowns.js';
@@ -191,6 +192,12 @@ if (fs.existsSync(clientDist)) {
 setInterval(() => {
   syncAllEnabledCalendars().catch(() => {});
 }, 90_000).unref();
+
+// Google Tasks into the To-Do list (no-op until turned on for an account in Settings)
+setInterval(() => {
+  syncGoogleTasks().catch(() => {});
+}, 120_000).unref();
+setTimeout(() => syncGoogleTasks().catch(() => {}), 15_000).unref();
 
 // Two-way Google Keep list sync (no-op until a Keep list is linked)
 startKeepSyncLoop();

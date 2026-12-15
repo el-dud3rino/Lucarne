@@ -30,6 +30,15 @@ export interface MockPhotoItem {
   };
 }
 
+export interface MockTask {
+  id: string;
+  title: string;
+  status?: 'needsAction' | 'completed';
+  due?: string;
+  completed?: string;
+  deleted?: boolean;
+}
+
 export interface RecordedRequest {
   method: string;
   url: string;
@@ -67,6 +76,13 @@ export class MockGoogleServer {
   public userProfiles: Map<string, { email: string; name: string; picture: string }> = new Map();
   public calendars: MockCalendar[] = [];
   public eventsByCalendar: Map<string, MockEvent[]> = new Map();
+
+  // Google Tasks state
+  public tasklists: Array<{ id: string; title: string }> = [];
+  public tasksByList: Map<string, MockTask[]> = new Map();
+  /** Scopes the token endpoint reports as granted. */
+  public grantedScope =
+    'openid email profile https://www.googleapis.com/auth/calendar https://www.googleapis.com/auth/tasks';
 
   // Photos Picker state
   public photosSessions: Map<string, { mediaItemsSet: boolean }> = new Map();
@@ -208,9 +224,64 @@ export class MockGoogleServer {
           refresh_token: refresh,
           expires_in: 3600,
           token_type: 'Bearer',
+          scope: this.grantedScope,
         })
       );
       return;
+    }
+
+    // Google Tasks: task lists, and tasks in a list
+    if (pathname === '/tasks/v1/users/@me/lists' && method === 'GET') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ kind: 'tasks#taskLists', items: this.tasklists }));
+      return;
+    }
+    const tasksMatch = pathname.match(/^\/tasks\/v1\/lists\/([^/]+)\/tasks(?:\/([^/]+))?$/);
+    if (tasksMatch) {
+      const tl = decodeURIComponent(tasksMatch[1]);
+      const taskId = tasksMatch[2] ? decodeURIComponent(tasksMatch[2]) : null;
+      const tasks = this.tasksByList.get(tl);
+      if (!tasks) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: { code: 404, message: 'Task list not found' } }));
+        return;
+      }
+      if (!taskId && method === 'GET') {
+        const showCompleted = parsedUrl.searchParams.get('showCompleted') !== 'false';
+        const completedMin = parsedUrl.searchParams.get('completedMin');
+        const items = tasks.filter((t) => {
+          if (t.deleted) return false;
+          const done = t.status === 'completed';
+          if (completedMin) return done && Boolean(t.completed && t.completed >= completedMin);
+          return showCompleted || !done;
+        });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ kind: 'tasks#tasks', items }));
+        return;
+      }
+      const task = taskId ? tasks.find((t) => t.id === taskId && !t.deleted) : undefined;
+      if (!task) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: { code: 404, message: 'Task not found' } }));
+        return;
+      }
+      if (method === 'PATCH') {
+        const patch = JSON.parse(rawBody || '{}') as Partial<MockTask>;
+        if (patch.title !== undefined) task.title = patch.title;
+        if (patch.status) {
+          task.status = patch.status;
+          task.completed = patch.status === 'completed' ? new Date().toISOString() : undefined;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(task));
+        return;
+      }
+      if (method === 'DELETE') {
+        tasks.splice(tasks.indexOf(task), 1);
+        res.writeHead(204);
+        res.end();
+        return;
+      }
     }
 
     // 2. User Info: GET /oauth2/v2/userinfo

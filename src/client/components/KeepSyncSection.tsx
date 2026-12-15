@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, ListChecks, Loader2, RefreshCw } from 'lucide-react';
 import { apiFetch } from '../lib/api.js';
 import { timeAgo } from '../lib/time.js';
-import type { FamilyMember, TaskList } from '../../shared/types.js';
+import type { CalendarSource, FamilyMember, GoogleAccountInfo, TaskList } from '../../shared/types.js';
 
 interface KeepStatusResponse {
   configured: boolean;
@@ -88,6 +88,14 @@ export const KeepSyncSection: React.FC<{ members: FamilyMember[] }> = ({ members
     refetchInterval: 15_000,
   });
 
+  // Lists filled by Google Tasks already sync with Google; linking them to Keep too would double up.
+  const { data: googleData } = useQuery({
+    queryKey: ['settings', 'google'],
+    queryFn: () => apiFetch<{ accounts: GoogleAccountInfo[]; sources: CalendarSource[] }>('/api/settings/google/accounts'),
+  });
+  const tasksListIds = new Set(
+    (googleData?.accounts ?? []).filter((a) => a.tasksEnabled && a.tasksListId).map((a) => a.tasksListId as string)
+  );
   const { data: lists = [] } = useQuery({
     queryKey: ['lists'],
     queryFn: () => apiFetch<TaskList[]>('/api/lists'),
@@ -215,7 +223,17 @@ export const KeepSyncSection: React.FC<{ members: FamilyMember[] }> = ({ members
 
           <div className="space-y-2">
             <div className="text-xs font-bold uppercase tracking-wider text-stone-400">Lists</div>
-            {lists.map((list) => (
+            {lists.map((list) =>
+              tasksListIds.has(list.id) ? (
+                <div
+                  key={list.id}
+                  className="p-3 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-between gap-3 text-sm"
+                  data-testid="keep-row-google-tasks"
+                >
+                  <span className="font-bold text-slate-800 truncate">{`${list.emoji} ${list.name}`}</span>
+                  <span className="text-xs font-semibold text-stone-500 shrink-0">Synced with Google Tasks</span>
+                </div>
+              ) : (
               <LinkRow
                 key={list.id}
                 label={`${list.emoji} ${list.name}`}
@@ -226,7 +244,8 @@ export const KeepSyncSection: React.FC<{ members: FamilyMember[] }> = ({ members
                 onRequestNotes={() => setNotesRequested(true)}
                 onChange={(value) => listLinkMutation.mutate({ listId: list.id, value })}
               />
-            ))}
+              )
+            )}
           </div>
 
           <div className="space-y-2">
