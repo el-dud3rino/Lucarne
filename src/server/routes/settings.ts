@@ -77,6 +77,7 @@ export function loadAppSettings(): AppSettings & {
     mapsApiKeyConfigured: Boolean(getMapsApiKey()),
     homeAddress: getHomeAddress(),
     themeId: typeof map.themeId === 'string' && map.themeId ? map.themeId : DEFAULT_THEME_ID,
+    themeDecorations: map.themeDecorations === 'still' || map.themeDecorations === 'off' ? map.themeDecorations : 'all',
     lastBackupAt: map.lastBackupAt ? String(map.lastBackupAt) : null,
   };
 }
@@ -124,7 +125,12 @@ settingsRouter.put('/', async (c) => {
     'googleClientId',
     'homeAddress',
     'themeId',
+    'themeDecorations',
   ] as const;
+
+  if (body.themeDecorations !== undefined && !['all', 'still', 'off'].includes(body.themeDecorations as string)) {
+    return c.json({ error: 'themeDecorations must be all, still or off' }, 400);
+  }
 
   if (body.themeId !== undefined) {
     const theme = typeof body.themeId === 'string' ? findTheme(body.themeId) : undefined;

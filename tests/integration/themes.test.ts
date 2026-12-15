@@ -22,8 +22,24 @@ test('Themes: built-ins and household themes are listed, checked, served and cho
     add('harbor', { id: 'harbor', name: 'Harbor', mode: 'dark', author: 'Us' }, '@font-face{font-family:H;src:url(fonts/h.woff2)} :root{--color-canvas:#0f1a2b}', {
       'fonts/h.woff2': 'wOF2fake',
       'notes.txt': 'not served',
-      'evil.svg': '<svg onload="alert(1)"/>',
+      'evil.html': '<script>alert(1)</script>',
     });
+    add(
+      'festive',
+      {
+        id: 'festive',
+        name: 'Festive',
+        mode: 'light',
+        decorations: [{ image: 'images/star.svg', place: 'top-right', size: 80, animation: 'sway' }],
+        particles: { kind: 'snow', count: 10 },
+      },
+      ':root{}',
+      { 'images/star.svg': '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><radialGradient id="g"/></defs><circle r="4" fill="url(#g)"/></svg>' }
+    );
+    add('scripted', { id: 'scripted', name: 'Scripted', mode: 'light' }, ':root{}', {
+      'images/x.svg': '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>',
+    });
+    add('missing-pic', { id: 'missing-pic', name: 'Missing', mode: 'light', decorations: [{ image: 'images/gone.png', place: 'top' }] }, ':root{}');
     add('sneaky', { id: 'sneaky', name: 'Sneaky', mode: 'light' }, ':root{background:url(https://evil.example/x.png)}');
     add('broken', '{ not json', ':root{}');
     add('night', { id: 'night', name: 'My Night', mode: 'dark' }, ':root{}');
@@ -43,7 +59,7 @@ test('Themes: built-ins and household themes are listed, checked, served and cho
     const byId = Object.fromEntries(list.map((t) => [t.id + (t.builtIn ? '' : ':user'), t]));
     assert.deepEqual(
       list.filter((t) => t.builtIn).map((t) => t.id),
-      ['classic', 'night', 'sage'],
+      ['classic', 'christmas', 'elven-forest', 'night', 'sage', 'thanksgiving'],
       'built-ins, Classic first'
     );
     assert.ok(list.filter((t) => t.builtIn).every((t) => !t.error), 'built-in themes pass their own checks');
@@ -52,6 +68,12 @@ test('Themes: built-ins and household themes are listed, checked, served and cho
     assert.match(byId['sneaky:user'].error, /web addresses/);
     assert.match(byId['broken:user'].error, /not valid JSON/);
     assert.match(byId['night:user'].error, /built-in theme/);
+    assert.equal(byId['festive:user'].error, undefined);
+    assert.equal(byId['festive:user'].decorations[0].region, 'screen', 'defaults are filled in');
+    assert.equal(byId['festive:user'].particles.count, 10);
+    assert.match(byId['scripted:user'].error, /event handlers/);
+    assert.match(byId['missing-pic:user'].error, /images\/gone\.png is missing/);
+    assert.ok(byId['christmas'].decorations.length > 0 && byId['christmas'].particles, 'Christmas ships decorations');
 
     // Files: theme.css and allowed assets only.
     const get = (u: string) => app.request(u);
@@ -63,9 +85,16 @@ test('Themes: built-ins and household themes are listed, checked, served and cho
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('content-type'), 'font/woff2');
     assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    res = await get('/themes/festive/images/star.svg');
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'image/svg+xml');
+    assert.match(res.headers.get('content-security-policy')!, /sandbox/);
+    res = await get('/themes/christmas/images/wreath.svg');
+    assert.equal(res.status, 200);
     for (const bad of [
       '/themes/harbor/notes.txt',
-      '/themes/harbor/evil.svg',
+      '/themes/harbor/evil.html',
+      '/themes/scripted/images/x.svg',
       '/themes/harbor/theme.json',
       '/themes/harbor/%2e%2e/%2e%2e/lucarne.db',
       '/themes/harbor/..%2F..%2Flucarne.db',
@@ -87,6 +116,10 @@ test('Themes: built-ins and household themes are listed, checked, served and cho
     assert.equal(ok.status, 200);
     assert.equal(((await ok.json()) as any).themeId, 'harbor');
     assert.equal((await put({ themeId: 'night' })).status, 200, 'the built-in Night wins over a household folder of the same name');
+    assert.equal(((await (await app.request('/api/settings')).json()) as any).themeDecorations, 'all', 'decorations on by default');
+    assert.equal((await put({ themeDecorations: 'sparkly' })).status, 400);
+    const still = await put({ themeDecorations: 'still' });
+    assert.equal(((await still.json()) as any).themeDecorations, 'still');
   } finally {
     try {
       fs.rmSync(tempDir, { recursive: true, force: true });

@@ -1,0 +1,48 @@
+/* Hand-written part of Elven Forest (appended by scripts/generate-night-theme.mjs). */
+:root {
+  /* Buttons in a deeper gold, so white text on them stays readable */
+  --color-sky-500: oklch(62% 0.11 82);
+  --color-sky-600: oklch(53% 0.1 80);
+  --color-sky-700: oklch(46% 0.09 78);
+  --font-display: "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", Georgia, serif;
+}
+
+/* Storybook headings */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+/* Gold hairlines where the light theme has gray ones */
+[data-region="sidebar"] {
+  border-right-color: oklch(53% 0.1 80 / 0.45);
+}
+[data-region="header"] {
+  border-bottom-color: transparent;
+}
+
+/* Gold flourishes in two corners of each Home card */
+[data-card] {
+  position: relative;
+  border-color: oklch(53% 0.1 80 / 0.35);
+}
+[data-card]::before,
+[data-card]::after {
+  content: "";
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: url(images/corner.svg) center / contain no-repeat;
+  pointer-events: none;
+}
+[data-card]::before {
+  top: 3px;
+  left: 3px;
+}
+[data-card]::after {
+  right: 3px;
+  bottom: 3px;
+  transform: rotate(180deg);
+}

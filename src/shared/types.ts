@@ -450,6 +450,8 @@ export interface AppSettings {
   homeAddress?: string;
   /** Theme folder id (themes/<id> or data/themes/<id>); "classic" is the built-in look. */
   themeId: string;
+  /** Theme decorations: everything, pictures without motion, or none. */
+  themeDecorations: 'all' | 'still' | 'off';
   lastBackupAt: string | null;
 }
 

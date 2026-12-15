@@ -128,7 +128,7 @@ const TodayColumn: React.FC<{
   );
 
   return (
-    <section className={`${panel} md:h-full`} data-testid="home-today">
+    <section className={`${panel} md:h-full`} data-card="today" data-testid="home-today">
       <div className="px-4 md:px-5 pt-3.5 pb-3 flex items-center gap-3 border-b border-stone-100 shrink-0">
         <div className="flex-1 min-w-0">
           <div className="text-xs font-bold uppercase tracking-wider text-sky-600">Today</div>
@@ -406,7 +406,7 @@ const ChoresStrip: React.FC<{ members: FamilyMember[]; dateStr: string; onOpenTa
   };
 
   return (
-    <section className={panel} data-testid="home-chores">
+    <section className={panel} data-card="chores" data-testid="home-chores">
       <PanelHeader
         icon={<Check className="w-5 h-5" />}
         title="Chores"
@@ -469,7 +469,7 @@ const ListsStrip: React.FC<{ onOpenTab: OpenTab }> = ({ onOpenTab }) => {
   const { data: lists = [] } = useQuery({ queryKey: ['lists'], queryFn: () => apiFetch<TaskList[]>('/api/lists') });
   const sorted = useMemo(() => [...lists].sort((a, b) => a.sortOrder - b.sortOrder), [lists]);
   return (
-    <section className={panel} data-testid="home-lists">
+    <section className={panel} data-card="lists" data-testid="home-lists">
       <PanelHeader
         icon={<ListChecks className="w-5 h-5" />}
         title="Lists"

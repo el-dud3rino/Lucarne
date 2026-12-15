@@ -2,7 +2,7 @@
 // Checks a theme folder the way Lucarne will when loading it, and warns about hard-to-read text.
 import fs from 'node:fs';
 import path from 'node:path';
-import { cssProblems, validateManifest } from '../src/shared/themeValidation.js';
+import { cssProblems, manifestImages, svgProblems, validateManifest } from '../src/shared/themeValidation.js';
 import { contrastRatio, parseCssColor } from '../src/shared/colorContrast.js';
 
 const dirs = process.argv.slice(2);
@@ -37,6 +37,23 @@ for (const dir of dirs) {
     const target = m[2].trim().replace(/[?#].*$/, '');
     if (target && !/^[a-z]+:|^\//i.test(target) && !fs.existsSync(path.join(dir, target))) errors.push(`url(${target}): file not found`);
   }
+
+  // Pictures named in theme.json must exist; every SVG must be plain drawing.
+  if (manifest) {
+    for (const img of manifestImages(manifest)) if (!fs.existsSync(path.join(dir, img))) errors.push(`${img}: file not found`);
+  }
+  const walk = (rel: string, depth: number): void => {
+    if (depth > 3) return;
+    for (const e of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) walk(r, depth + 1);
+      else if (e.name.toLowerCase().endsWith('.svg')) {
+        const bad = svgProblems(fs.readFileSync(path.join(dir, r), 'utf8'));
+        if (bad.length) errors.push(`${r}: ${bad.join(', ')}`);
+      }
+    }
+  };
+  if (fs.existsSync(dir)) walk('', 0);
 
   // Readability of the main pairs, from the preview colors (what the picker shows).
   const p = manifest?.preview;

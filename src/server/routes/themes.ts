@@ -21,6 +21,12 @@ themeFilesRouter.get('/:id/*', (c) => {
   const found = themeFilePath(id, file);
   if (!found) return c.text('Not found', 404);
   return new Response(fs.readFileSync(found.filePath), {
-    headers: { 'Content-Type': found.type, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' },
+    headers: {
+      'Content-Type': found.type,
+      'Cache-Control': 'no-cache',
+      'X-Content-Type-Options': 'nosniff',
+      // Even opened on its own, a theme file can't run scripts or load anything.
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; sandbox",
+    },
   });
 });

@@ -24,6 +24,7 @@ import { ListsView } from './views/ListsView.js';
 import { MealsView } from './views/MealsView.js';
 import { DrawView } from './views/DrawView.js';
 import { ScreensaverOverlay } from './views/ScreensaverOverlay.js';
+import { ThemeDecorations } from './components/ThemeDecorations.js';
 import { SettingsView } from './views/SettingsView.js';
 import { WeatherView } from './views/WeatherView.js';
 import { GROCERY_CATEGORIES, type AppSettings, type FamilyMember } from '../shared/types.js';
@@ -54,6 +55,7 @@ const FALLBACK_SETTINGS: AppSettings = {
   googleClientSecretConfigured: false,
   geminiApiKeyConfigured: false,
   themeId: 'classic',
+  themeDecorations: 'all',
   lastBackupAt: null,
 };
 
@@ -318,6 +320,9 @@ export const App: React.FC = () => {
           })}
         </nav>
       </div>
+
+      {/* The theme's lights, wreaths, vines, falling snow... (never in the way of a touch) */}
+      <ThemeDecorations themeId={settings.themeId} mode={settings.themeDecorations} activeTab={activeTab} />
 
       {/* Kiosk-Smart Built-In On-Screen Touch Keyboard */}
       <OnScreenKeyboard enabled={settings.kioskKeyboardEnabled} />

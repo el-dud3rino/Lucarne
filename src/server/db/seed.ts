@@ -40,6 +40,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   googleClientSecretConfigured: false,
   geminiApiKeyConfigured: false,
   themeId: 'classic',
+  themeDecorations: 'all',
   lastBackupAt: null,
 };
 

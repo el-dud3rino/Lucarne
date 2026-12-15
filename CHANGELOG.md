@@ -7,6 +7,8 @@ The release workflow stops if the tagged version has no section.
 ## [Unreleased]
 
 ### Added
+
+- **Decorated themes:** Christmas, Thanksgiving and Elven Forest. A theme can now hang pictures over the screen (lights along the top bar, a wreath or cornucopia in a corner, vines, holly on the cards) and add falling snow, drifting leaves or fireflies. Decorations never block a tap, sit under dialogs and the photo frame, and can be set to On, No motion or Off in Settings → Theme. Themes may use SVG pictures (checked for scripts). See THEMES.md → Decorations.
 - Themes: pick **Classic**, **Night** (dark) or **Sage** in Settings → Theme, and every screen switches at once. Add your own in `data/themes/`: a theme is CSS colors (plus optional fonts and pictures from its own folder), checked by Lucarne so it can't load anything from the internet. See THEMES.md, and `npm run theme:check`.
 - Google Tasks: turn it on per Google account in Settings, and open tasks come into a To-Do list, tagged with whose they are (the account owner, such as Dad) and showing due dates. Only tasks due within the next 1, 2 or 4 weeks (4 by default, or any time) show; overdue and undated tasks always do. Checking off, un-checking, renaming or deleting one on the wall does the same in Google. Accounts linked earlier need to be linked once more to allow Tasks, and the Google Tasks API must be enabled in your Google Cloud project.
 - To-do items show their due date and whose they are, on the Lists page and on Home.

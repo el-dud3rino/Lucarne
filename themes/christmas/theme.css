@@ -1,0 +1,36 @@
+/* Christmas: warm paper with cranberry accents. The lights, wreath and snow are listed in
+   theme.json ("decorations", "particles"); this file only does colors and the holly on cards. */
+:root {
+  --color-canvas: #f7f2ea;
+  --color-surface: #fffdf8;
+  --color-panel: #efe6d8;
+
+  /* sky -> red */
+  --color-sky-50: oklch(97.1% 0.013 17.38);
+  --color-sky-100: oklch(93.6% 0.032 17.717);
+  --color-sky-200: oklch(88.5% 0.062 18.334);
+  --color-sky-300: oklch(80.8% 0.114 19.571);
+  --color-sky-400: oklch(70.4% 0.191 22.216);
+  --color-sky-500: oklch(63.7% 0.237 25.331);
+  --color-sky-600: oklch(57.7% 0.245 27.325);
+  --color-sky-700: oklch(50.5% 0.213 27.518);
+  --color-sky-800: oklch(44.4% 0.177 26.899);
+  --color-sky-900: oklch(39.6% 0.141 25.723);
+  --color-sky-950: oklch(25.8% 0.092 26.042);
+}
+
+/* A sprig of holly pinned to the top of each Home card. */
+[data-card] {
+  position: relative;
+}
+[data-card]::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 64px;
+  height: 32px;
+  transform: translateX(-50%);
+  background: url(images/holly.svg) center / contain no-repeat;
+  pointer-events: none;
+}
