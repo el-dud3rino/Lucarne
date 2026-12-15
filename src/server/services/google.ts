@@ -439,6 +439,13 @@ interface GoogleSyncEvent {
 /** Safety cap on pages per calendar per sync (500 events a page). */
 const MAX_SYNC_PAGES = 40;
 
+/** How often holiday calendars are checked by the background sync. */
+export const HOLIDAY_SYNC_INTERVAL_MS = 12 * 60 * 60 * 1000;
+
+function isHolidayCalendar(src: { external_calendar_id: string; name: string; category: string | null }): boolean {
+  return src.category === 'holiday' || categoryForCalendar(src.external_calendar_id, src.name) === 'holiday';
+}
+
 export async function syncAllEnabledCalendars(force = false): Promise<CalendarSyncSummary> {
   await flushOutboxMutations(force);
 
@@ -458,6 +465,7 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
     member_ids_json: string | null;
     category: string | null;
     sync_token: string | null;
+    last_synced_at: string | null;
   }>;
 
   const summary: CalendarSyncSummary = { synced: 0, failed: [] };
@@ -465,6 +473,12 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
   let anyChanged = false;
 
   for (const src of sources) {
+    // Holiday calendars barely change, and Google's public ones answer every sync with the
+    // whole calendar. Check them a couple of times a day unless asked to sync now.
+    if (!force && isHolidayCalendar(src) && src.last_synced_at) {
+      const age = Date.now() - Date.parse(src.last_synced_at);
+      if (age >= 0 && age < HOLIDAY_SYNC_INTERVAL_MS) continue;
+    }
     try {
       const token = await getValidAccessToken(src.google_account_id);
       const encodedCal = encodeURIComponent(src.external_calendar_id);
@@ -516,9 +530,22 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
         for (const gEv of data.items || []) {
           const existing = db
             .prepare(
-              'SELECT id FROM events WHERE calendar_source_id = ? AND external_event_id = ?'
+              `SELECT id, title, description, location, start_iso, end_iso, all_day, member_ids_json, category
+               FROM events WHERE calendar_source_id = ? AND external_event_id = ?`
             )
-            .get(src.id, gEv.id) as { id: string } | undefined;
+            .get(src.id, gEv.id) as
+            | {
+                id: string;
+                title: string;
+                description: string;
+                location: string;
+                start_iso: string;
+                end_iso: string;
+                all_day: number;
+                member_ids_json: string;
+                category: string | null;
+              }
+            | undefined;
 
           if (gEv.status === 'cancelled') {
             if (existing) {
@@ -543,6 +570,25 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
             gEv.summary || '',
             gEv.eventType
           );
+
+          const fields = {
+            title: gEv.summary || '(Untitled)',
+            description: gEv.description || '',
+            location: gEv.location || '',
+            start_iso: startIso,
+            end_iso: endIso,
+            all_day: allDay ? 1 : 0,
+            member_ids_json: JSON.stringify(memberIds),
+            category,
+          };
+          // Google re-sends events that haven't changed (some calendars, such as public holiday
+          // calendars, return everything on every sync). Skip those: no write, no screen refresh.
+          if (
+            existing &&
+            (Object.keys(fields) as Array<keyof typeof fields>).every((k) => existing[k] === fields[k])
+          ) {
+            continue;
+          }
 
           if (existing) {
             db.prepare(

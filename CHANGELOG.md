@@ -8,6 +8,7 @@ The release workflow stops if the tagged version has no section.
 
 ### Fixed
 - Google Calendar: new and changed events could stop arriving. When Google split its answer into pages, Lucarne read only the first page, then kept asking for the same page. It now reads every page.
+- Calendar sync no longer rewrites events that haven't changed, so screens only reload when something really changed. Holiday calendars, which Google sends in full every time, are now checked twice a day instead of every 90 seconds. **Sync Now** still checks them right away.
 
 ## [0.2.1] - 2026-11-16
 

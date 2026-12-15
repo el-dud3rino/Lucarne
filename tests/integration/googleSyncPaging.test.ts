@@ -7,7 +7,7 @@ import { MockGoogleServer, type MockEvent } from '../mocks/googleMockServer.js';
 
 // Regression: Google pages calendar results and puts nextSyncToken only on the last page.
 // Lucarne used to read page 1 only, keep the old sync token, and never see later events.
-test('Google Calendar sync reads every page and saves the last page\'s sync token', async () => {
+test('Google Calendar sync: every page, no rewrites of unchanged events, holiday calendars throttled', async () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lucarne-googlepaging-'));
   const mockServer = new MockGoogleServer();
   const mockUrl = await mockServer.start();
@@ -73,6 +73,30 @@ test('Google Calendar sync reads every page and saves the last page\'s sync toke
       (r) => r.url.includes('/calendars/primary/events') && r.url.includes('pageToken=')
     );
     assert.ok(pagedRequests.length >= 2, 'later pages were requested with pageToken');
+
+    // Unchanged events that Google sends again are not rewritten.
+    const stamp = () =>
+      (db.prepare("SELECT updated_at FROM events WHERE external_event_id = 'evt_page_6'").get() as { updated_at: string })
+        .updated_at;
+    const before = stamp();
+    await new Promise((r) => setTimeout(r, 5));
+    await syncAllEnabledCalendars();
+    assert.equal(stamp(), before, 'an unchanged event is not rewritten');
+    // ...but a real change still is.
+    mockServer.eventsByCalendar.set('primary', [{ ...event(6), summary: 'Event 6 moved' }]);
+    await syncAllEnabledCalendars();
+    assert.ok(titles().includes('Event 6 moved'), 'a changed event is updated');
+
+    // Holiday calendars are checked twice a day, not every run, unless forced.
+    db.prepare("UPDATE calendar_sources SET category = 'holiday' WHERE id = ?").run(src.id);
+    mockServer.eventsByCalendar.set('primary', [{ ...event(9), summary: 'New holiday' }]);
+    const fetchesBefore = mockServer.recordedRequests.filter((r) => r.url.includes('/calendars/primary/events')).length;
+    await syncAllEnabledCalendars();
+    const fetchesAfter = mockServer.recordedRequests.filter((r) => r.url.includes('/calendars/primary/events')).length;
+    assert.equal(fetchesAfter, fetchesBefore, 'a recently synced holiday calendar is skipped');
+    assert.ok(!titles().includes('New holiday'));
+    await syncAllEnabledCalendars(true);
+    assert.ok(titles().includes('New holiday'), 'Sync Now (force) still syncs holiday calendars');
   } finally {
     await mockServer.stop();
     try {
