@@ -6,6 +6,9 @@ The release workflow stops if the tagged version has no section.
 
 ## [Unreleased]
 
+### Added
+- **Google Keep sync works in Docker.** The image now includes the Python Keep helper. Link an account with `docker compose exec -it lucarne npm run keep:login`.
+
 ## [0.2.1] - 2026-11-16
 
 **Phone polish.** Readable photo-frame brief, one people picker on Chores, a Meals toolbar that fits, and docs brought up to date.
