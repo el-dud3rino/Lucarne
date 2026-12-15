@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { Hono } from 'hono';
 import { db } from '../db/connection.js';
 import { broadcastInvalidate } from '../sse.js';
-import { flushOutboxMutations } from '../services/google.js';
+import { flushOutboxMutations, isCustomMembers } from '../services/google.js';
 import { expandRecurringEvent } from '../services/recurrence.js';
 import type { CalendarEvent, EventRecurrenceRule } from '../../shared/types.js';
 import type { AwayMode } from '../../shared/away.js';
@@ -146,8 +146,8 @@ eventsRouter.post('/', async (c) => {
     `INSERT INTO events (
        id, title, description, location, start_iso, end_iso, all_day,
        member_ids_json, calendar_source_id, external_event_id, recurrence_rule,
-       exception_dates_json, deleted, updated_at, travel_minutes, driver_member_id, away_mode
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)`
+       exception_dates_json, deleted, updated_at, travel_minutes, driver_member_id, away_mode, members_custom
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)`
   ).run(
     id,
     (body.title || 'New Event').trim(),
@@ -164,7 +164,9 @@ eventsRouter.post('/', async (c) => {
     nowIso,
     cleanTravelMinutes(body.travelMinutes),
     body.driverMemberId || null,
-    cleanAwayMode(body.awayMode)
+    cleanAwayMode(body.awayMode),
+    // Picked people other than the Google calendar's default: keep them through syncs.
+    isCustomMembers(body.memberIds || [], calendarSourceId) ? 1 : 0
   );
 
   if (calendarSourceId) {
@@ -254,12 +256,21 @@ eventsRouter.put('/:id', async (c) => {
       ? String(existing.driver_member_id)
       : null;
   const awayMode = body.awayMode !== undefined ? cleanAwayMode(body.awayMode) : cleanAwayMode(existing.away_mode);
+  // People changed away from the Google calendar's default stick through syncs; choosing the
+  // default again lets the calendar decide once more.
+  const calendarSourceId = existing.calendar_source_id ? String(existing.calendar_source_id) : null;
+  const membersCustom =
+    body.memberIds !== undefined
+      ? isCustomMembers(memberIds, calendarSourceId)
+        ? 1
+        : 0
+      : Number(existing.members_custom) || 0;
 
   db.prepare(
     `UPDATE events
      SET title = ?, description = ?, location = ?, start_iso = ?, end_iso = ?,
          all_day = ?, member_ids_json = ?, recurrence_rule = ?, exception_dates_json = ?,
-         updated_at = ?, travel_minutes = ?, driver_member_id = ?, away_mode = ?
+         updated_at = ?, travel_minutes = ?, driver_member_id = ?, away_mode = ?, members_custom = ?
      WHERE id = ?`
   ).run(
     title,
@@ -275,6 +286,7 @@ eventsRouter.put('/:id', async (c) => {
     travelMinutes,
     driverMemberId,
     awayMode,
+    membersCustom,
     targetId
   );
 

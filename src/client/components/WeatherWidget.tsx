@@ -7,9 +7,11 @@ interface WeatherProps {
   lon: number;
   unit: 'F' | 'C';
   compact?: boolean;
+  /** When set, the widget is a button (the header chip opens the Weather page). */
+  onClick?: () => void;
 }
 
-export const WeatherWidget: React.FC<WeatherProps> = ({ lat, lon, unit, compact }) => {
+export const WeatherWidget: React.FC<WeatherProps> = ({ lat, lon, unit, compact, onClick }) => {
   const { data } = useQuery({
     queryKey: ['weather', lat, lon, unit],
     queryFn: async () => {
@@ -53,13 +55,17 @@ export const WeatherWidget: React.FC<WeatherProps> = ({ lat, lon, unit, compact 
     iconColor = 'text-slate-400';
   }
 
+  const Tag = onClick ? 'button' : 'div';
   return (
-    <div
+    <Tag
+      {...(onClick
+        ? { type: 'button' as const, onClick, 'aria-label': `Weather: ${temp}°${unit}. Open the forecast`, 'data-testid': 'weather-chip' }
+        : {})}
       className={`flex items-center gap-2 ${
         compact
           ? 'text-white/95'
           : 'bg-white border border-stone-200/90 px-3.5 py-2 rounded-2xl shadow-2xs'
-      }`}
+      }${onClick ? ' min-h-[44px] hover:bg-stone-50 active:scale-95 transition cursor-pointer' : ''}`}
     >
       <Icon className={`w-5 h-5 shrink-0 ${compact ? 'text-amber-300' : iconColor}`} />
       <span className="font-bold text-base leading-none">
@@ -70,6 +76,6 @@ export const WeatherWidget: React.FC<WeatherProps> = ({ lat, lon, unit, compact 
           H:{hi}° L:{lo}°
         </span>
       )}
-    </div>
+    </Tag>
   );
 };

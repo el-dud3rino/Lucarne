@@ -420,6 +420,26 @@ export function sourceMemberIds(src: { member_ids_json?: string | null; member_i
   return src.member_id ? [src.member_id] : [];
 }
 
+/** Same people, ignoring order and duplicates. */
+export function sameMembers(a: string[], b: string[]): boolean {
+  const A = new Set(a);
+  const B = new Set(b);
+  return A.size === B.size && [...A].every((m) => B.has(m));
+}
+
+/**
+ * True when a synced event's people were chosen in Lucarne, i.e. they differ from its calendar's
+ * default people. Such events keep their people when Google sends changes (members_custom = 1).
+ */
+export function isCustomMembers(memberIds: string[], calendarSourceId: string | null): boolean {
+  if (!calendarSourceId) return false;
+  const src = db
+    .prepare('SELECT member_id, member_ids_json FROM calendar_sources WHERE id = ?')
+    .get(calendarSourceId) as { member_id: string | null; member_ids_json: string | null } | undefined;
+  if (!src) return false;
+  return !sameMembers(memberIds, sourceMemberIds(src));
+}
+
 export interface CalendarSyncSummary {
   synced: number;
   failed: Array<{ calendar: string; account: string; message: string }>;
@@ -530,7 +550,7 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
         for (const gEv of data.items || []) {
           const existing = db
             .prepare(
-              `SELECT id, title, description, location, start_iso, end_iso, all_day, member_ids_json, category
+              `SELECT id, title, description, location, start_iso, end_iso, all_day, member_ids_json, category, members_custom
                FROM events WHERE calendar_source_id = ? AND external_event_id = ?`
             )
             .get(src.id, gEv.id) as
@@ -544,6 +564,7 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
                 all_day: number;
                 member_ids_json: string;
                 category: string | null;
+                members_custom: number;
               }
             | undefined;
 
@@ -578,7 +599,9 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
             start_iso: startIso,
             end_iso: endIso,
             all_day: allDay ? 1 : 0,
-            member_ids_json: JSON.stringify(memberIds),
+            // People chosen in Lucarne win over the calendar's default; Google has no field for them.
+            member_ids_json:
+              existing && existing.members_custom ? existing.member_ids_json : JSON.stringify(memberIds),
             category,
           };
           // Google re-sends events that haven't changed (some calendars, such as public holiday
@@ -595,14 +618,14 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
               `UPDATE events SET title = ?, description = ?, location = ?, start_iso = ?, end_iso = ?, all_day = ?, member_ids_json = ?, category = ?, updated_at = ?
                WHERE id = ?`
             ).run(
-              gEv.summary || '(Untitled)',
-              gEv.description || '',
-              gEv.location || '',
-              startIso,
-              endIso,
-              allDay ? 1 : 0,
-              JSON.stringify(memberIds),
-              category,
+              fields.title,
+              fields.description,
+              fields.location,
+              fields.start_iso,
+              fields.end_iso,
+              fields.all_day,
+              fields.member_ids_json,
+              fields.category,
               nowIso,
               existing.id
             );

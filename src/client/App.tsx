@@ -23,9 +23,12 @@ import { MealsView } from './views/MealsView.js';
 import { DrawView } from './views/DrawView.js';
 import { ScreensaverOverlay } from './views/ScreensaverOverlay.js';
 import { SettingsView } from './views/SettingsView.js';
+import { WeatherView } from './views/WeatherView.js';
 import { GROCERY_CATEGORIES, type AppSettings, type FamilyMember } from '../shared/types.js';
 
 type NavTab = 'home' | 'calendar' | 'chores' | 'lists' | 'meals' | 'draw' | 'settings';
+/** Views reachable from the app but not shown in the nav (Weather opens from the header chip). */
+type AppView = NavTab | 'weather';
 
 const FALLBACK_SETTINGS: AppSettings = {
   familyName: 'Our Family',
@@ -54,13 +57,20 @@ const FALLBACK_SETTINGS: AppSettings = {
 export const App: React.FC = () => {
   const { connected } = useRealtimeSync();
 
-  const [activeTab, setActiveTab] = useState<NavTab>(() => {
+  const [activeTab, setActiveTab] = useState<AppView>(() => {
     const params = new URLSearchParams(window.location.search);
     const t = params.get('tab');
-    if (t === 'home' || t === 'calendar' || t === 'settings' || t === 'chores' || t === 'lists' || t === 'meals' || t === 'draw') return t;
+    if (t === 'home' || t === 'calendar' || t === 'settings' || t === 'chores' || t === 'lists' || t === 'meals' || t === 'draw' || t === 'weather') return t;
     // The wall opens on Home ("today at a glance"); phones open on the calendar.
     return window.matchMedia?.('(min-width: 768px)').matches ? 'home' : 'calendar';
   });
+
+  // Where Weather's Back button returns to.
+  const [tabBeforeWeather, setTabBeforeWeather] = useState<NavTab>('home');
+  const openWeather = () => {
+    if (activeTab !== 'weather') setTabBeforeWeather(activeTab);
+    setActiveTab('weather');
+  };
 
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [screensaverActive, setScreensaverActive] = useState(false);
@@ -227,6 +237,7 @@ export const App: React.FC = () => {
               lat={settings.weatherLat}
               lon={settings.weatherLon}
               unit={settings.weatherUnit}
+              onClick={openWeather}
             />
             <div className="hidden sm:block text-right">
               <div className="text-lg font-extrabold text-slate-800 leading-none">
@@ -269,6 +280,9 @@ export const App: React.FC = () => {
           {activeTab === 'draw' && <DrawView members={members} />}
           {activeTab === 'settings' && (
             <SettingsView settings={settings} members={members} />
+          )}
+          {activeTab === 'weather' && (
+            <WeatherView settings={settings} onBack={() => setActiveTab(tabBeforeWeather)} />
           )}
         </main>
 
