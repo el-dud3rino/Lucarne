@@ -1168,13 +1168,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
         <KeepSyncSection members={members} />
 
         {/* 6. Family Profiles & Colors (Heading verbatim for E2E tests) */}
-        <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
+        <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs flex flex-col">
           <h3 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
             <Users className="w-5 h-5 text-rose-500" />
             Family Profiles & Colors
           </h3>
 
-          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+          <div className="flex-auto min-h-0 overflow-y-auto space-y-2 rounded-2xl bg-stone-50 border border-stone-100 p-2">
             {members.map((m, index) => (
               <div
                 key={m.id}
