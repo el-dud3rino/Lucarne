@@ -448,6 +448,8 @@ export interface AppSettings {
   mapsApiKeyConfigured?: boolean;
   /** Where drive times start from */
   homeAddress?: string;
+  /** Theme folder id (themes/<id> or data/themes/<id>); "classic" is the built-in look. */
+  themeId: string;
   lastBackupAt: string | null;
 }
 

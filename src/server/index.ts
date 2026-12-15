@@ -21,6 +21,7 @@ import { syncAllEnabledCalendars } from './services/google.js';
 import { keepRouter } from './routes/keep.js';
 import { startKeepSyncLoop } from './services/keepSync.js';
 import { syncGoogleTasks } from './services/googleTasks.js';
+import { themeFilesRouter, themesRouter } from './routes/themes.js';
 import { startSharedAlbumLoop } from './services/sharedAlbums.js';
 import { startIcsFeedLoop } from './services/icsFeeds.js';
 import { countdownsRouter } from './routes/countdowns.js';
@@ -97,6 +98,10 @@ app.get('/api/stream', (c) => {
     await new Promise(() => {});
   });
 });
+
+// Themes: the list for Settings, and each theme's files (theme.css, fonts, images)
+app.route('/api/themes', themesRouter);
+app.route('/themes', themeFilesRouter);
 
 // Google OAuth2 callback redirect
 app.get('/api/google/callback', async (c) => {

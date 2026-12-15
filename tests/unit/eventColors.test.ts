@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { eventLook, eventPeople, memberSwatch } from '../../src/client/lib/eventColors.js';
+import { personBg } from '../../src/client/lib/personColors.js';
 import type { FamilyMember } from '../../src/shared/types.js';
 
 const mk = (id: string, role: string, bg: string, accent: string): FamilyMember =>
@@ -14,14 +15,18 @@ const members = [family, mom, leo, maya];
 test('single person is a solid color', () => {
   const look = eventLook({ memberIds: ['leo'], category: null }, members);
   assert.equal(look.striped, false);
-  assert.equal(look.background, '#def');
+  assert.equal(look.background, personBg('#def'));
   assert.equal(look.bar, '#00f');
 });
 
 test('several people get diagonal stripes in their colors', () => {
   const look = eventLook({ memberIds: ['mom', 'leo'], category: null }, members);
   assert.equal(look.striped, true);
-  assert.equal(look.background, 'linear-gradient(135deg, #fde 0.00% 50.00%, #def 50.00% 100.00%)', 'each color once, as diagonal bands');
+  assert.equal(
+    look.background,
+    `linear-gradient(135deg, ${personBg('#fde')} 0.00% 50.00%, ${personBg('#def')} 50.00% 100.00%)`,
+    'each color once, as diagonal bands (through the theme)'
+  );
   assert.match(look.bar, /#f00 0\.00% 50\.00%, #00f 50\.00% 100\.00%/);
 });
 
@@ -41,5 +46,9 @@ test('birthday/holiday categories keep their own color', () => {
 test('unknown member ids are ignored', () => {
   const look = eventLook({ memberIds: ['ghost', 'maya'], category: null }, members);
   assert.equal(look.striped, false);
-  assert.equal(look.background, '#efd');
+  assert.equal(look.background, personBg('#efd'));
+});
+
+test('personBg/personInk: the chosen color at full strength unless a theme softens it', () => {
+  assert.equal(personBg('#def'), 'color-mix(in oklab, #def var(--person-bg-strength, 100%), var(--color-surface))');
 });

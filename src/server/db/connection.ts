@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const DATA_DIR = path.resolve(process.env.DATA_DIR || './data');
+export const DATA_DIR = path.resolve(process.env.DATA_DIR || './data');
 export const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 export const MEDIA_PHOTOS_DIR = path.join(DATA_DIR, 'media', 'photos');
 export const MEDIA_RECIPES_DIR = path.join(DATA_DIR, 'media', 'recipes');

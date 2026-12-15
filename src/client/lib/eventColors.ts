@@ -1,5 +1,6 @@
 import type { CalendarEvent, FamilyMember } from '../../shared/types.js';
 import { CATEGORY_STYLES } from '../../shared/eventCategories.js';
+import { personBg, personInk } from './personColors.js';
 
 export interface EventLook {
   /** CSS `background` for the card: a solid pastel, or diagonal stripes of each person's pastel. */
@@ -55,21 +56,21 @@ export function segments(colors: string[]): string {
 export function eventLook(ev: Pick<CalendarEvent, 'memberIds' | 'category'>, members: FamilyMember[]): EventLook {
   if (ev.category) {
     const c = CATEGORY_STYLES[ev.category];
-    return { background: c.bg, text: c.text, bar: c.accent, striped: false };
+    return { background: personBg(c.bg), text: personInk(c.text), bar: c.accent, striped: false };
   }
   const people = eventPeople(ev, members);
   if (people.length <= 1) {
     const p = people[0];
     return {
-      background: p?.colorBg || NEUTRAL.bg,
-      text: p?.colorText || NEUTRAL.text,
+      background: personBg(p?.colorBg || NEUTRAL.bg),
+      text: personInk(p?.colorText || NEUTRAL.text),
       bar: p?.colorAccent || NEUTRAL.accent,
       striped: false,
     };
   }
   return {
-    background: stripes(people.map((p) => p.colorBg)),
-    text: NEUTRAL.text,
+    background: stripes(people.map((p) => personBg(p.colorBg))),
+    text: personInk(NEUTRAL.text),
     bar: segments(people.map((p) => p.colorAccent)),
     striped: true,
   };

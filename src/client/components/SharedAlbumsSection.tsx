@@ -73,7 +73,7 @@ export const SharedAlbumsSection: React.FC = () => {
             value={link}
             onChange={(e) => setLink(e.target.value)}
             placeholder="https://photos.app.goo.gl/…"
-            className="w-full h-10 min-h-[40px] pl-9 pr-3 rounded-xl bg-white border border-stone-200 text-sm"
+            className="w-full h-10 min-h-[40px] pl-9 pr-3 rounded-xl bg-surface border border-stone-200 text-sm"
           />
         </div>
         <button
@@ -101,7 +101,7 @@ export const SharedAlbumsSection: React.FC = () => {
         const pct = p.total > 0 ? Math.round((p.done / p.total) * 100) : 0;
         const error = !busy && (p.state === 'error' ? p.message : album.syncError);
         return (
-          <div key={album.id} className="rounded-xl bg-white border border-stone-200 p-3 space-y-2">
+          <div key={album.id} className="rounded-xl bg-surface border border-stone-200 p-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="font-bold text-sm text-slate-800 truncate">{album.title}</div>
@@ -129,7 +129,7 @@ export const SharedAlbumsSection: React.FC = () => {
                   className={`h-10 min-h-[40px] min-w-[40px] px-3 rounded-xl text-xs font-bold flex items-center gap-1.5 ${
                     confirmRemoveId === album.id
                       ? 'bg-rose-600 text-white'
-                      : 'bg-white border border-rose-200 text-rose-700 hover:bg-rose-50'
+                      : 'bg-surface border border-rose-200 text-rose-700 hover:bg-rose-50'
                   }`}
                 >
                   <Trash2 className="w-3.5 h-3.5" />

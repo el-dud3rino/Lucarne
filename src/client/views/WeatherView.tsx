@@ -67,7 +67,7 @@ function shortDate(date: string): string {
 }
 
 const Stat: React.FC<{ icon: React.ReactNode; label: string; value: string }> = ({ icon, label, value }) => (
-  <div className="flex items-center gap-2.5 rounded-2xl bg-white/70 px-3.5 py-2.5 min-w-0">
+  <div className="flex items-center gap-2.5 rounded-2xl bg-surface/70 px-3.5 py-2.5 min-w-0">
     <span className="text-sky-600 shrink-0">{icon}</span>
     <span className="min-w-0">
       <span className="block text-[11px] font-bold uppercase tracking-wider text-stone-500">{label}</span>
@@ -86,7 +86,7 @@ export const WeatherView: React.FC<{ settings: AppSettings; onBack: () => void }
       <button
         type="button"
         onClick={onBack}
-        className="h-11 min-h-[44px] px-3.5 rounded-xl bg-white border border-stone-200 hover:bg-stone-50 text-slate-700 text-sm font-bold flex items-center gap-1.5 active:scale-95 transition"
+        className="h-11 min-h-[44px] px-3.5 rounded-xl bg-surface border border-stone-200 hover:bg-stone-50 text-slate-700 text-sm font-bold flex items-center gap-1.5 active:scale-95 transition"
       >
         <ArrowLeft className="w-4 h-4" /> Back
       </button>
@@ -153,7 +153,7 @@ export const WeatherView: React.FC<{ settings: AppSettings; onBack: () => void }
             {data.hours.map((h, i) => {
               const v = weatherVisual(h.code);
               return (
-                <div key={h.time} className="w-[72px] shrink-0 rounded-2xl bg-white/70 py-2.5 flex flex-col items-center gap-1">
+                <div key={h.time} className="w-[72px] shrink-0 rounded-2xl bg-surface/70 py-2.5 flex flex-col items-center gap-1">
                   <span className="text-xs font-bold text-stone-500">{i === 0 ? 'Now' : clockFromLocal(h.time, false)}</span>
                   <v.Icon className={`w-6 h-6 ${v.color}`} aria-label={v.label} />
                   <span className="font-extrabold text-slate-800">{h.temp}°</span>
@@ -172,7 +172,7 @@ export const WeatherView: React.FC<{ settings: AppSettings; onBack: () => void }
           {outlook.map((day, i) => {
             const v = weatherVisual(day.code);
             return (
-              <div key={day.date} className="rounded-3xl bg-white border border-stone-200/90 shadow-2xs p-4 flex lg:flex-col items-center lg:items-stretch gap-3 lg:gap-2">
+              <div key={day.date} className="rounded-3xl bg-surface border border-stone-200/90 shadow-2xs p-4 flex lg:flex-col items-center lg:items-stretch gap-3 lg:gap-2">
                 <div className="min-w-0 w-[5.75rem] shrink-0 lg:w-auto">
                   <div className="font-extrabold text-slate-800">{dayName(day.date, i + 1)}</div>
                   <div className="text-xs font-bold text-stone-400">{shortDate(day.date)}</div>

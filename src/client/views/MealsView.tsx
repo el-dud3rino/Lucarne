@@ -200,7 +200,7 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
               onClick={() => setTab('planner')}
               className={`h-10 min-h-[40px] px-3 md:px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition flex items-center justify-center ${
                 tab === 'planner'
-                  ? 'bg-white text-slate-900 shadow-xs'
+                  ? 'bg-surface text-slate-900 shadow-xs'
                   : 'text-stone-600 hover:text-slate-900'
               }`}
             >
@@ -212,7 +212,7 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
               onClick={() => setTab('recipes')}
               className={`h-10 min-h-[40px] px-3 md:px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition flex items-center justify-center ${
                 tab === 'recipes'
-                  ? 'bg-white text-slate-900 shadow-xs'
+                  ? 'bg-surface text-slate-900 shadow-xs'
                   : 'text-stone-600 hover:text-slate-900'
               }`}
             >
@@ -226,14 +226,14 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
               <button
                 type="button"
                 onClick={() => setWeekStart((d) => addDays(d, -7))}
-                className="w-10 h-10 rounded-xl bg-white border border-stone-200 flex items-center justify-center"
+                className="w-10 h-10 rounded-xl bg-surface border border-stone-200 flex items-center justify-center"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               <button
                 type="button"
                 onClick={() => setWeekStart(startOfWeek(new Date(), 0))}
-                className="px-3 md:px-3.5 h-10 rounded-xl bg-white border border-stone-200 text-xs font-bold whitespace-nowrap"
+                className="px-3 md:px-3.5 h-10 rounded-xl bg-surface border border-stone-200 text-xs font-bold whitespace-nowrap"
               >
                 <span className="md:hidden">Today</span>
                 <span className="hidden md:inline">This Week</span>
@@ -241,7 +241,7 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
               <button
                 type="button"
                 onClick={() => setWeekStart((d) => addDays(d, 7))}
-                className="w-10 h-10 rounded-xl bg-white border border-stone-200 flex items-center justify-center"
+                className="w-10 h-10 rounded-xl bg-surface border border-stone-200 flex items-center justify-center"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -254,7 +254,7 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
             <button
               type="button"
               onClick={() => setShowPlanWeek(true)}
-              className="h-11 px-3 md:px-4 rounded-2xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 active:scale-95 font-bold text-sm whitespace-nowrap flex items-center gap-2 shadow-2xs shrink-0"
+              className="h-11 px-3 md:px-4 rounded-2xl bg-surface border border-emerald-300 text-emerald-800 hover:bg-emerald-50 active:scale-95 font-bold text-sm whitespace-nowrap flex items-center gap-2 shadow-2xs shrink-0"
             >
               <CalendarCheck className="w-4 h-4" />
               <span className="md:hidden">Plan week</span>
@@ -392,8 +392,8 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
                 key={dStr}
                 className={`flex flex-col rounded-2xl border overflow-hidden ${
                   isToday
-                    ? 'bg-white border-amber-300 ring-2 ring-amber-100'
-                    : 'bg-white border-stone-200/90'
+                    ? 'bg-surface border-amber-300 ring-2 ring-amber-100'
+                    : 'bg-surface border-stone-200/90'
                 }`}
               >
                 <div
@@ -498,7 +498,7 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search saved meals by dish, tag, or ingredient..."
-                className="w-full h-12 pl-11 pr-4 rounded-2xl bg-white border border-stone-200 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full h-12 pl-11 pr-4 rounded-2xl bg-surface border border-stone-200 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
               />
             </div>
 
@@ -514,7 +514,7 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
                     className={`h-10 min-h-[40px] px-3.5 rounded-xl text-xs font-bold border transition flex items-center justify-center shrink-0 active:scale-95 ${
                       active
                         ? 'bg-amber-500 text-white border-amber-500 shadow-2xs'
-                        : 'bg-white hover:bg-stone-50 text-slate-700 border-stone-200'
+                        : 'bg-surface hover:bg-stone-50 text-slate-700 border-stone-200'
                     }`}
                   >
                     {tag.label}
@@ -528,7 +528,7 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
             {filteredRecipes.map((rec) => (
               <div
                 key={rec.id}
-                className="relative bg-white rounded-3xl border border-stone-200/90 shadow-2xs overflow-hidden flex flex-col hover:shadow-md transition group"
+                className="relative bg-surface rounded-3xl border border-stone-200/90 shadow-2xs overflow-hidden flex flex-col hover:shadow-md transition group"
               >
                 <button
                   type="button"
@@ -578,7 +578,7 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
                     e.stopPropagation();
                     toggleFavMutation.mutate(rec);
                   }}
-                  className="absolute top-3 right-3 w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center shadow-xs z-10 hover:bg-white active:scale-95 transition"
+                  className="absolute top-3 right-3 w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-surface/90 backdrop-blur-xs flex items-center justify-center shadow-xs z-10 hover:bg-surface active:scale-95 transition"
                   title={rec.favorite ? 'Remove favorite' : 'Mark favorite'}
                 >
                   <Heart
@@ -673,8 +673,8 @@ const AssignMealModal: React.FC<{
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-start md:items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl shadow-2xl border border-stone-200 max-w-xl w-full p-6 space-y-4 my-6">
+    <div className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-start md:items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-surface rounded-3xl shadow-2xl border border-stone-200 max-w-xl w-full p-6 space-y-4 my-6">
         <div className="flex items-center justify-between">
           <h3 className="text-xl font-extrabold text-slate-800 capitalize">
             Plan {slot} · {dateStr}
@@ -834,8 +834,8 @@ const ImportRecipeModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-start md:items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl shadow-2xl border border-stone-200 max-w-2xl w-full p-6 space-y-4 my-6">
+    <div className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-start md:items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-surface rounded-3xl shadow-2xl border border-stone-200 max-w-2xl w-full p-6 space-y-4 my-6">
         <div className="flex items-center justify-between">
           <h3 className="text-xl font-extrabold text-slate-800">
             Import & Discover Clean Recipes
@@ -854,7 +854,7 @@ const ImportRecipeModal: React.FC<{
             type="button"
             onClick={() => setMode('url')}
             className={`flex-1 h-10 min-h-[40px] py-2 rounded-xl text-sm font-bold flex items-center justify-center ${
-              mode === 'url' ? 'bg-white shadow-xs text-slate-900' : 'text-stone-600'
+              mode === 'url' ? 'bg-surface shadow-xs text-slate-900' : 'text-stone-600'
             }`}
           >
             🌐 Strip Recipe Website URL
@@ -863,7 +863,7 @@ const ImportRecipeModal: React.FC<{
             type="button"
             onClick={() => setMode('ai')}
             className={`flex-1 h-10 min-h-[40px] py-2 rounded-xl text-sm font-bold flex items-center justify-center ${
-              mode === 'ai' ? 'bg-white shadow-xs text-slate-900' : 'text-stone-600'
+              mode === 'ai' ? 'bg-surface shadow-xs text-slate-900' : 'text-stone-600'
             }`}
           >
             ✨ Gemini Meal Search
@@ -872,7 +872,7 @@ const ImportRecipeModal: React.FC<{
             type="button"
             onClick={() => setMode('json')}
             className={`flex-1 h-10 min-h-[40px] py-2 rounded-xl text-sm font-bold flex items-center justify-center ${
-              mode === 'json' ? 'bg-white shadow-xs text-slate-900' : 'text-stone-600'
+              mode === 'json' ? 'bg-surface shadow-xs text-slate-900' : 'text-stone-600'
             }`}
           >
             📦 JSON Meals Seed
@@ -948,7 +948,7 @@ const ImportRecipeModal: React.FC<{
                   <button
                     type="button"
                     onClick={() => setPreviewIdx(i)}
-                    className="flex items-center gap-3 text-left min-w-0 flex-1 min-h-[40px] rounded-xl hover:bg-white/70 transition -m-1 p-1"
+                    className="flex items-center gap-3 text-left min-w-0 flex-1 min-h-[40px] rounded-xl hover:bg-surface/70 transition -m-1 p-1"
                     aria-label={`Preview ${r.title}`}
                   >
                     <span className="w-14 h-14 shrink-0 rounded-xl overflow-hidden bg-gradient-to-br from-amber-100 to-rose-100 flex items-center justify-center text-2xl" aria-hidden>
@@ -1081,8 +1081,8 @@ const SendMealsToGroceriesModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-2xl border border-stone-200 max-w-xl w-full p-6 space-y-4">
+    <div className="fixed inset-0 z-50 bg-scrim/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-surface rounded-3xl shadow-2xl border border-stone-200 max-w-xl w-full p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-xl font-extrabold text-slate-800">

@@ -3,6 +3,10 @@ import ReactDOM from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App } from './App.js';
 import './index.css';
+import { applyTheme, rememberedTheme } from './lib/theme.js';
+
+// Start in the theme this device used last; App switches to the household's choice once settings load.
+applyTheme(rememberedTheme());
 
 const queryClient = new QueryClient({
   defaultOptions: {

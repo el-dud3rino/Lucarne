@@ -42,7 +42,7 @@ export const GoogleTasksSection: React.FC<{ accounts: GoogleAccountInfo[]; onAll
 
   if (accounts.length === 0) return null;
   const selectCls =
-    'h-10 min-h-[40px] px-3 rounded-xl bg-white border border-stone-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500';
+    'h-10 min-h-[40px] px-3 rounded-xl bg-surface border border-stone-200 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500';
 
   return (
     <div className="space-y-2" data-testid="google-tasks-section">
@@ -87,7 +87,7 @@ export const GoogleTasksSection: React.FC<{ accounts: GoogleAccountInfo[]; onAll
                 onClick={() => update.mutate({ id: acc.id, enabled: !acc.tasksEnabled })}
                 disabled={update.isPending}
                 className={`h-10 min-h-[40px] px-4 rounded-xl text-xs font-bold shrink-0 ${
-                  acc.tasksEnabled ? 'bg-emerald-600 text-white' : 'bg-white border border-stone-300 text-stone-700'
+                  acc.tasksEnabled ? 'bg-emerald-600 text-white' : 'bg-surface border border-stone-300 text-stone-700'
                 }`}
               >
                 {acc.tasksEnabled ? 'On' : 'Turn on'}

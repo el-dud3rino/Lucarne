@@ -20,12 +20,12 @@ const Sheet: React.FC<{ title: string; onClose: () => void; children: React.Reac
   children,
   footer,
 }) => (
-  <div className="fixed inset-0 z-[70] bg-slate-900/40 flex items-end md:items-center justify-center p-0 md:p-6" onClick={onClose}>
+  <div className="fixed inset-0 z-[70] bg-scrim/40 flex items-end md:items-center justify-center p-0 md:p-6" onClick={onClose}>
     <div
       role="dialog"
       aria-label={title}
       onClick={(e) => e.stopPropagation()}
-      className="bg-white w-full md:max-w-md rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col max-h-[85vh]"
+      className="bg-surface w-full md:max-w-md rounded-t-3xl md:rounded-3xl shadow-2xl flex flex-col max-h-[85vh]"
     >
       <div className="flex items-center justify-between px-5 pt-4 pb-2">
         <div className="font-extrabold text-slate-800">{title}</div>
@@ -60,7 +60,7 @@ export const AislePickerSheet: React.FC<{
           onClick={() => onPick(cat)}
           aria-pressed={cat === current}
           className={`h-12 min-h-[40px] px-3 rounded-xl border text-sm font-bold flex items-center gap-2 text-left transition active:scale-[0.98] ${
-            cat === current ? 'bg-sky-50 border-sky-300 text-sky-800' : 'bg-white border-stone-200 hover:bg-stone-50 text-slate-700'
+            cat === current ? 'bg-sky-50 border-sky-300 text-sky-800' : 'bg-surface border-stone-200 hover:bg-stone-50 text-slate-700'
           }`}
         >
           <span aria-hidden>{AISLE_ICONS[cat]}</span>
@@ -135,7 +135,7 @@ export const StoreOrderSheet: React.FC<{
               aria-label={`Move ${cat} up`}
               disabled={i === 0}
               onClick={() => move(i, -1)}
-              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-lg hover:bg-white disabled:opacity-30 flex items-center justify-center"
+              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-lg hover:bg-surface disabled:opacity-30 flex items-center justify-center"
             >
               <ArrowUp className="w-4 h-4" />
             </button>
@@ -144,7 +144,7 @@ export const StoreOrderSheet: React.FC<{
               aria-label={`Move ${cat} down`}
               disabled={i === draft.length - 1}
               onClick={() => move(i, 1)}
-              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-lg hover:bg-white disabled:opacity-30 flex items-center justify-center"
+              className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-lg hover:bg-surface disabled:opacity-30 flex items-center justify-center"
             >
               <ArrowDown className="w-4 h-4" />
             </button>

@@ -1,3 +1,5 @@
+import { applyTheme } from './lib/theme.js';
+import { personBg, personInk } from './lib/personColors.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -51,6 +53,7 @@ const FALLBACK_SETTINGS: AppSettings = {
   googleClientId: '',
   googleClientSecretConfigured: false,
   geminiApiKeyConfigured: false,
+  themeId: 'classic',
   lastBackupAt: null,
 };
 
@@ -82,10 +85,17 @@ export const App: React.FC = () => {
     queryFn: () => apiFetch<FamilyMember[]>('/api/family'),
   });
 
-  const { data: settings = FALLBACK_SETTINGS } = useQuery({
+  const settingsQuery = useQuery({
     queryKey: ['settings'],
     queryFn: () => apiFetch<AppSettings>('/api/settings'),
   });
+  const settings = settingsQuery.data ?? FALLBACK_SETTINGS;
+
+  // The household's theme, on every screen; changes arrive live with the settings.
+  const themeId = settingsQuery.data?.themeId;
+  useEffect(() => {
+    if (themeId) applyTheme(themeId);
+  }, [themeId]);
 
   // Live header clock
   useEffect(() => {
@@ -152,8 +162,8 @@ export const App: React.FC = () => {
             type="button"
             onClick={() => toggleMemberFilter(m.id)}
             style={{
-              background: m.role === 'family' ? eventLook({ memberIds: [m.id], category: null }, members).background : m.colorBg,
-              color: m.colorText,
+              background: m.role === 'family' ? eventLook({ memberIds: [m.id], category: null }, members).background : personBg(m.colorBg),
+              color: personInk(m.colorText),
               borderColor:
                 selectedMemberIds.includes(m.id) ? m.colorAccent : 'transparent',
             }}
@@ -170,9 +180,9 @@ export const App: React.FC = () => {
   );
 
   return (
-    <div className="h-dvh w-screen overflow-hidden flex flex-col md:flex-row bg-[#FAF8F5] text-slate-800">
+    <div className="h-dvh w-screen overflow-hidden flex flex-col md:flex-row bg-canvas text-slate-800">
       {/* Skylight-Inspired Left Navigation Rail (1080p Landscape Desktop/Kiosk) */}
-      <aside className="hidden md:flex flex-col items-center justify-between w-[88px] shrink-0 bg-white border-r border-stone-200/90 py-5 select-none">
+      <aside data-region="sidebar" className="hidden md:flex flex-col items-center justify-between w-[88px] shrink-0 bg-surface border-r border-stone-200/90 py-5 select-none">
         <div className="flex flex-col items-center gap-2.5 w-full px-2">
           {/* Brand Crest */}
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white font-black text-xl flex items-center justify-center shadow-sm mb-2">
@@ -214,7 +224,7 @@ export const App: React.FC = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {/* Top Skylight Header Bar */}
-        <header className="h-14 md:h-[72px] shrink-0 px-4 md:px-6 border-b border-stone-200/80 bg-[#FAF8F5] flex items-center justify-between gap-3">
+        <header data-region="header" className="h-14 md:h-[72px] shrink-0 px-4 md:px-6 border-b border-stone-200/80 bg-canvas flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <h1 className="text-xl md:text-2xl font-black tracking-tight text-slate-900 truncate">
               {settings.familyName}
@@ -253,7 +263,7 @@ export const App: React.FC = () => {
         {/* Phones: family filter on its own row so the household name isn't squeezed */}
         {/* (Chores has its own avatar row on phones, so no second picker there) */}
         {activeTab === 'calendar' && (
-          <div className="md:hidden shrink-0 px-4 pt-2 border-b border-stone-200/60 bg-[#FAF8F5]" data-testid="phone-member-filter">
+          <div className="md:hidden shrink-0 px-4 pt-2 border-b border-stone-200/60 bg-canvas" data-testid="phone-member-filter">
             {renderMemberFilter('pb-2 [&_.member-name]:inline')}
           </div>
         )}
@@ -262,7 +272,7 @@ export const App: React.FC = () => {
         <LeaveBanner members={members} />
 
         {/* Active View Canvas */}
-        <main className="flex-1 min-h-0 p-3.5 md:p-5 overflow-hidden">
+        <main data-region="main" data-view={activeTab} className="flex-1 min-h-0 p-3.5 md:p-5 overflow-hidden">
           {activeTab === 'home' && <HomeView members={members} settings={settings} onOpenTab={setActiveTab} />}
           {activeTab === 'calendar' && (
             <CalendarView
@@ -287,7 +297,7 @@ export const App: React.FC = () => {
         </main>
 
         {/* Mobile Companion PWA Bottom Tab Bar (< 768px phones at the grocery store!) */}
-        <nav className="md:hidden min-h-16 shrink-0 bg-white border-t border-stone-200 grid grid-cols-7 px-1 pb-[env(safe-area-inset-bottom,0px)]">
+        <nav data-region="bottom-bar" className="md:hidden min-h-16 shrink-0 bg-surface border-t border-stone-200 grid grid-cols-7 px-1 pb-[env(safe-area-inset-bottom,0px)]">
           {navItems.map(({ key, label, Icon }) => {
             const active = activeTab === key;
             return (

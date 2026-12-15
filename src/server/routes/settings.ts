@@ -16,6 +16,7 @@ import { getHomeAddress, getMapsApiKey, resetDriveCache, scheduleDriveRefresh } 
 import { categoryForEvent, isEventCategory } from '../../shared/eventCategories.js';
 import { orderAisles } from '../../shared/groceryClassifier.js';
 import type { AppSettings, CalendarSource, FamilyMember, GoogleAccountInfo } from '../../shared/types.js';
+import { DEFAULT_THEME_ID, findTheme } from '../services/themes.js';
 import { ensureTasksList, hasTasksScope, syncGoogleTasks, TASKS_HORIZON_CHOICES } from '../services/googleTasks.js';
 
 export const settingsRouter = new Hono();
@@ -75,6 +76,7 @@ export function loadAppSettings(): AppSettings & {
     geminiApiKeyConfigured: Boolean(getGeminiApiKey()),
     mapsApiKeyConfigured: Boolean(getMapsApiKey()),
     homeAddress: getHomeAddress(),
+    themeId: typeof map.themeId === 'string' && map.themeId ? map.themeId : DEFAULT_THEME_ID,
     lastBackupAt: map.lastBackupAt ? String(map.lastBackupAt) : null,
   };
 }
@@ -121,7 +123,14 @@ settingsRouter.put('/', async (c) => {
     'defaultGroceryListId',
     'googleClientId',
     'homeAddress',
+    'themeId',
   ] as const;
+
+  if (body.themeId !== undefined) {
+    const theme = typeof body.themeId === 'string' ? findTheme(body.themeId) : undefined;
+    if (!theme) return c.json({ error: 'No theme with that name' }, 400);
+    if (theme.error) return c.json({ error: `That theme can't be used: ${theme.error}` }, 400);
+  }
 
   for (const key of allowedKeys) {
     if (body[key as keyof typeof body] !== undefined) {

@@ -1,3 +1,4 @@
+import { personBg, personInk } from '../lib/personColors.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -32,6 +33,7 @@ import { CopyButton, Linkify, NoticeBanner, type NoticeTone } from '../component
 import { WeatherWidget } from '../components/WeatherWidget.js';
 import { KeepSyncSection } from '../components/KeepSyncSection.js';
 import { GoogleTasksSection } from '../components/GoogleTasksSection.js';
+import { ThemeSection } from '../components/ThemeSection.js';
 import { CalendarFeedsSection } from '../components/CalendarFeedsSection.js';
 import { BackupsSection } from '../components/BackupsSection.js';
 import { MapsSection } from '../components/MapsSection.js';
@@ -469,8 +471,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* 0. Theme (full width) */}
+        <div className="lg:col-span-2">
+          <ThemeSection themeId={settings?.themeId || 'classic'} />
+        </div>
+
         {/* 1. Appliance & Kiosk Display Settings */}
-        <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
+        <section className="bg-surface rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
           <h3 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
             <Keyboard className="w-5 h-5 text-sky-600" />
             Display, Touch Keyboard & Companion PWA
@@ -582,7 +589,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
         </section>
 
         {/* 2. Dedicated Night Mode Schedule Panel */}
-        <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
+        <section className="bg-surface rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
               <Moon className="w-5 h-5 text-indigo-500" />
@@ -689,7 +696,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
         </section>
 
         {/* 3. Dedicated Weather Configuration Panel */}
-        <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
+        <section className="bg-surface rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
           <h3 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
             <CloudSun className="w-5 h-5 text-amber-500" />
             Weather Configuration & Location
@@ -711,7 +718,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
                 type="button"
                 onClick={() => void updateWeatherLocation()}
                 disabled={weatherLookupBusy || !weatherCityInput.trim()}
-                className="disabled:opacity-50 px-4 h-11 min-h-[40px] min-w-[40px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center"
+                className="disabled:opacity-50 px-4 h-11 min-h-[40px] min-w-[40px] rounded-xl bg-inverse hover:bg-inverse-hover text-white font-bold text-xs flex items-center justify-center"
               >
                 {weatherLookupBusy ? 'Finding…' : 'Update'}
               </button>
@@ -790,7 +797,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
         </section>
 
         {/* 4. Photo Screensaver Gallery Management */}
-        <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
+        <section className="bg-surface rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
               <ImageIcon className="w-5 h-5 text-amber-500" />
@@ -893,7 +900,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
         </section>
 
         {/* 5. Multi-Account Google Calendar Sync & Disconnect */}
-        <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
+        <section className="bg-surface rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
               <Calendar className="w-5 h-5 text-emerald-600" />
@@ -1057,7 +1064,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
                     googleClientSecret: clientSecret || undefined,
                   })
                 }
-                className="px-3.5 h-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-800 text-white text-xs font-bold"
+                className="px-3.5 h-10 min-h-[40px] min-w-[40px] rounded-xl bg-inverse text-white text-xs font-bold"
               >
                 Save
               </button>
@@ -1082,7 +1089,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
                 <div
                   key={src.id}
                   className={`p-2.5 rounded-xl border space-y-2 ${
-                    src.enabled ? 'bg-stone-50 border-stone-200' : 'bg-white border-stone-200/70'
+                    src.enabled ? 'bg-stone-50 border-stone-200' : 'bg-surface border-stone-200/70'
                   }`}
                 >
                   <label className="flex items-center gap-2.5 min-w-0 min-h-[40px] cursor-pointer">
@@ -1118,7 +1125,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
                           className="h-10 min-h-[40px] min-w-[40px] px-3 rounded-full border text-xs font-bold flex items-center gap-1.5 transition active:scale-95"
                           style={
                             selected
-                              ? { background: m.colorBg, color: m.colorText, borderColor: m.colorAccent }
+                              ? { background: personBg(m.colorBg), color: personInk(m.colorText), borderColor: m.colorAccent }
                               : { background: '#fff', color: '#78716c', borderColor: '#e7e5e4' }
                           }
                         >
@@ -1168,7 +1175,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
         <KeepSyncSection members={members} />
 
         {/* 6. Family Profiles & Colors (Heading verbatim for E2E tests) */}
-        <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs flex flex-col">
+        <section className="bg-surface rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs flex flex-col">
           <h3 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
             <Users className="w-5 h-5 text-rose-500" />
             Family Profiles & Colors
@@ -1178,7 +1185,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
             {members.map((m, index) => (
               <div
                 key={m.id}
-                style={{ backgroundColor: m.colorBg, color: m.colorText }}
+                style={{ backgroundColor: personBg(m.colorBg), color: personInk(m.colorText) }}
                 className="px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -1270,7 +1277,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
               </select>
               <button
                 type="submit"
-                className="px-4 h-11 min-h-[40px] min-w-[40px] rounded-xl bg-slate-900 text-white font-bold text-sm flex items-center justify-center gap-1"
+                className="px-4 h-11 min-h-[40px] min-w-[40px] rounded-xl bg-inverse text-white font-bold text-sm flex items-center justify-center gap-1"
               >
                 <Plus className="w-4 h-4" />
                 Add
@@ -1297,7 +1304,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
         <MapsSection settings={settings} />
 
         {/* 7. Gemini AI Key & SQLite WAL Backups */}
-        <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
+        <section className="bg-surface rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
           <h3 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
             <Database className="w-5 h-5 text-emerald-600" />
             AI Recipe Extraction & SQLite Backups
@@ -1326,7 +1333,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
                   updateSettingsMutation.mutate({ geminiApiKey: geminiKey });
                   setGeminiKey('');
                 }}
-                className="px-4 h-10 min-h-[40px] min-w-[40px] rounded-xl bg-slate-800 text-white text-xs font-bold"
+                className="px-4 h-10 min-h-[40px] min-w-[40px] rounded-xl bg-inverse text-white text-xs font-bold"
               >
                 Save Key
               </button>
@@ -1340,7 +1347,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
       {/* Edit Member Profile Modal */}
       {editingMember && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl border border-stone-200 p-6 max-w-md w-full shadow-2xl space-y-4">
+          <div className="bg-surface rounded-3xl border border-stone-200 p-6 max-w-md w-full shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h4 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
                 <Edit2 className="w-5 h-5 text-sky-600" />
@@ -1423,7 +1430,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
               <button
                 type="button"
                 onClick={saveEditMember}
-                className="h-10 min-h-[40px] min-w-[40px] px-5 rounded-xl bg-slate-900 hover:bg-slate-800 font-bold text-xs text-white"
+                className="h-10 min-h-[40px] min-w-[40px] px-5 rounded-xl bg-inverse hover:bg-inverse-hover font-bold text-xs text-white"
               >
                 Save Changes
               </button>

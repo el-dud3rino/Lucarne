@@ -86,7 +86,7 @@ export const PlaceInput: React.FC<{
         data-testid={testId}
       />
       {open && suggestions.length > 0 && (
-        <div className="absolute z-30 left-0 right-0 mt-1 bg-white rounded-xl border border-stone-200 shadow-lg overflow-hidden" data-testid="place-suggestions">
+        <div className="absolute z-30 left-0 right-0 mt-1 bg-surface rounded-xl border border-stone-200 shadow-lg overflow-hidden" data-testid="place-suggestions">
           {suggestions.slice(0, 5).map((s) => (
             <button
               key={s.placeId}

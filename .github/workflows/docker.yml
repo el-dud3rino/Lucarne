@@ -44,6 +44,9 @@ jobs:
           out=$(echo '{}' | docker exec -i lucarne keep-bridge/.venv/bin/python keep-bridge/keep_bridge.py notes || true)
           echo "Keep bridge: $out"
           echo "$out" | grep -q '"error": "not_configured"'
+          # Built-in themes ship in the image and are served
+          curl -fsS http://localhost:3001/api/themes | grep -q '"id":"night"' || { echo "Themes missing"; exit 1; }
+          curl -fsS http://localhost:3001/themes/night/theme.css | grep -q 'color-scheme: dark' || { echo "Theme CSS not served"; exit 1; }
           status=$(docker inspect -f '{{.State.Health.Status}}' lucarne)
           echo "Health: $status"
 

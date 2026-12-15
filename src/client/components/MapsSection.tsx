@@ -43,7 +43,7 @@ export const MapsSection: React.FC<{ settings: AppSettings }> = ({ settings }) =
   });
 
   return (
-    <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs" data-testid="maps-settings">
+    <section className="bg-surface rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs" data-testid="maps-settings">
       <div>
         <h3 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
           <Car className="w-5 h-5 text-sky-600" />
@@ -75,7 +75,7 @@ export const MapsSection: React.FC<{ settings: AppSettings }> = ({ settings }) =
               save.mutate({ googleMapsApiKey: key.trim() });
               setKey('');
             }}
-            className="px-4 h-10 min-h-[40px] rounded-xl bg-slate-800 text-white text-xs font-bold disabled:opacity-40"
+            className="px-4 h-10 min-h-[40px] rounded-xl bg-inverse text-white text-xs font-bold disabled:opacity-40"
           >
             Save key
           </button>
@@ -110,7 +110,7 @@ export const MapsSection: React.FC<{ settings: AppSettings }> = ({ settings }) =
             type="button"
             disabled={home.trim() === (settings.homeAddress || '')}
             onClick={() => save.mutate({ homeAddress: home.trim() })}
-            className="px-4 h-10 min-h-[40px] rounded-xl bg-slate-800 text-white text-xs font-bold disabled:opacity-40"
+            className="px-4 h-10 min-h-[40px] rounded-xl bg-inverse text-white text-xs font-bold disabled:opacity-40"
           >
             Save home
           </button>

@@ -58,7 +58,7 @@ export const CopyButton: React.FC<{ text: string; className?: string }> = ({ tex
           setTimeout(() => setCopied(false), 1500);
         }
       }}
-      className={`h-10 min-h-[40px] min-w-[40px] px-3 rounded-xl bg-white/70 hover:bg-white border border-current/20 text-xs font-bold flex items-center gap-1.5 shrink-0 ${className}`}
+      className={`h-10 min-h-[40px] min-w-[40px] px-3 rounded-xl bg-surface/70 hover:bg-surface border border-current/20 text-xs font-bold flex items-center gap-1.5 shrink-0 ${className}`}
     >
       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
       {copied ? 'Copied' : 'Copy'}
@@ -91,7 +91,7 @@ export const NoticeBanner: React.FC<{ text: string; tone: NoticeTone; onDismiss?
           type="button"
           aria-label="Dismiss"
           onClick={onDismiss}
-          className="h-10 w-10 min-h-[40px] min-w-[40px] rounded-xl hover:bg-white/60 flex items-center justify-center shrink-0"
+          className="h-10 w-10 min-h-[40px] min-w-[40px] rounded-xl hover:bg-surface/60 flex items-center justify-center shrink-0"
         >
           <X className="w-4 h-4" />
         </button>

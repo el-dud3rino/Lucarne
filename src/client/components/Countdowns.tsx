@@ -1,3 +1,4 @@
+import { personBg, personInk } from '../lib/personColors.js';
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Hourglass, Plus, Trash2 } from 'lucide-react';
@@ -36,14 +37,14 @@ export const CountdownStrip: React.FC<{ members: FamilyMember[]; onOpen: () => v
             key={c.id}
             type="button"
             onClick={onOpen}
-            style={m ? { backgroundColor: m.colorBg, color: m.colorText } : undefined}
+            style={m ? { backgroundColor: personBg(m.colorBg), color: personInk(m.colorText) } : undefined}
             className={`h-10 min-h-[40px] shrink-0 px-3.5 rounded-2xl border flex items-center gap-2 text-sm font-bold active:scale-95 transition ${
-              m ? 'border-black/5' : 'bg-white border-stone-200 text-slate-700'
+              m ? 'border-black/5' : 'bg-surface border-stone-200 text-slate-700'
             } ${c.daysLeft <= 0 ? 'ring-2 ring-amber-400' : ''}`}
           >
             <span className="text-base">{c.emoji}</span>
             <span className="truncate max-w-[180px]">{c.title}</span>
-            <span className="px-2 py-0.5 rounded-lg bg-white/80 text-xs font-extrabold text-amber-700">{daysLeftLabel(c.daysLeft)}</span>
+            <span className="px-2 py-0.5 rounded-lg bg-surface/80 text-xs font-extrabold text-amber-700">{daysLeftLabel(c.daysLeft)}</span>
           </button>
         );
       })}

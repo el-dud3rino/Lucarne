@@ -1,3 +1,4 @@
+import { personBg, personInk } from '../lib/personColors.js';
 import React, { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Check, Minus, Pencil, Plus, Trash2 } from 'lucide-react';
@@ -96,7 +97,7 @@ export const RoutineCard: React.FC<{
   const total = routine.steps.length;
   const complete = total > 0 && done === total;
   return (
-    <div className={`rounded-2xl border bg-white overflow-hidden ${complete ? 'border-emerald-300' : 'border-stone-200'}`}>
+    <div className={`rounded-2xl border bg-surface overflow-hidden ${complete ? 'border-emerald-300' : 'border-stone-200'}`}>
       <div className="px-3.5 py-2.5 flex items-center gap-2.5 border-b border-stone-100">
         <span className={big ? 'text-3xl' : 'text-xl'}>{routine.emoji}</span>
         <div className="flex-1 min-w-0">
@@ -126,7 +127,7 @@ export const RoutineCard: React.FC<{
             onClick={() => onToggle(s.id)}
             className={`w-full rounded-xl border-2 flex items-center gap-3 text-left transition active:scale-[0.97] ${
               big ? 'min-h-[84px] px-4' : 'min-h-[48px] px-3'
-            } ${s.done ? 'bg-stone-50 border-transparent' : 'bg-white border-stone-200'}`}
+            } ${s.done ? 'bg-stone-50 border-transparent' : 'bg-surface border-stone-200'}`}
             style={s.done ? { backgroundColor: `${accent}1A` } : undefined}
           >
             <span
@@ -158,7 +159,7 @@ export const HabitCard: React.FC<{ habit: Habit; accent: string; onLog: (delta: 
   const step = habit.targetPerDay >= 10 ? 5 : 1;
   const pct = Math.min(100, Math.round((habit.today / habit.targetPerDay) * 100));
   return (
-    <div className={`rounded-2xl border bg-white p-3 space-y-2 ${met ? 'border-emerald-300' : 'border-stone-200'}`}>
+    <div className={`rounded-2xl border bg-surface p-3 space-y-2 ${met ? 'border-emerald-300' : 'border-stone-200'}`}>
       <div className="flex items-center gap-2.5">
         <span className={big ? 'text-4xl' : 'text-2xl'}>{habit.emoji}</span>
         <div className="flex-1 min-w-0">
@@ -544,8 +545,8 @@ export const RoutinesBoard: React.FC<{
               ? sortRoutinesForNow(routines.filter((r) => r.memberId === m.id && appliesToday(r, dateStr)))
               : habits.filter((h) => h.memberId === m.id);
           return (
-            <div key={m.id} className="flex flex-col h-full rounded-2xl bg-white border border-stone-200/90 shadow-2xs overflow-hidden">
-              <div style={{ backgroundColor: m.colorBg, color: m.colorText }} className="px-4 py-3 border-b border-stone-100 flex items-center gap-2.5">
+            <div key={m.id} className="flex flex-col h-full rounded-2xl bg-surface border border-stone-200/90 shadow-2xs overflow-hidden">
+              <div style={{ backgroundColor: personBg(m.colorBg), color: personInk(m.colorText) }} className="px-4 py-3 border-b border-stone-100 flex items-center gap-2.5">
                 <span style={{ backgroundColor: m.colorAccent }} className="w-10 h-10 rounded-full text-white text-lg flex items-center justify-center">
                   {m.emoji}
                 </span>
@@ -558,7 +559,7 @@ export const RoutinesBoard: React.FC<{
                       ? setRoutineDraft({ title: '', emoji: '🌅', memberId: m.id, timeOfDay: 'morning', daysOfWeek: [], stars: 0, steps: [] })
                       : setHabitDraft({ title: '', emoji: '💧', memberId: m.id, targetPerDay: 1, unit: '' })
                   }
-                  className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-white/70 hover:bg-white flex items-center justify-center"
+                  className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-surface/70 hover:bg-surface flex items-center justify-center"
                 >
                   <Plus className="w-5 h-5" />
                 </button>

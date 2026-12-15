@@ -295,9 +295,9 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#FAF8F5] flex flex-col overflow-x-hidden select-none">
+    <div className="fixed inset-0 z-50 bg-canvas flex flex-col overflow-x-hidden select-none">
       {/* 1. Kiosk Appliance Top Bar */}
-      <header className="px-6 py-3.5 bg-white border-b border-stone-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <header className="px-6 py-3.5 bg-surface border-b border-stone-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <span className="px-3.5 py-1.5 rounded-full bg-amber-100 text-amber-950 font-extrabold text-xs uppercase tracking-wider flex items-center gap-1.5 shrink-0">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
@@ -316,7 +316,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
               onClick={() => setViewMode('focused')}
               className={`h-10 min-h-[40px] px-3.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
                 viewMode === 'focused'
-                  ? 'bg-white text-slate-900 shadow-xs'
+                  ? 'bg-surface text-slate-900 shadow-xs'
                   : 'text-stone-600 hover:text-slate-900'
               }`}
             >
@@ -328,7 +328,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
               onClick={() => setViewMode('overview')}
               className={`h-10 min-h-[40px] px-3.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
                 viewMode === 'overview'
-                  ? 'bg-white text-slate-900 shadow-xs'
+                  ? 'bg-surface text-slate-900 shadow-xs'
                   : 'text-stone-600 hover:text-slate-900'
               }`}
             >
@@ -360,7 +360,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="h-11 min-h-[40px] px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center gap-2 shadow-sm transition active:scale-95"
+            className="h-11 min-h-[40px] px-5 rounded-2xl bg-inverse hover:bg-inverse-hover text-white font-bold text-sm flex items-center gap-2 shadow-sm transition active:scale-95"
           >
             <X className="w-4 h-4" />
             <span>Exit</span>
@@ -371,7 +371,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
       {/* 2. Main 1080p Landscape Grid Workspace */}
       <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-6 p-6 overflow-hidden">
         {/* Left Column: Persistent Ingredients Checklist */}
-        <aside className="md:col-span-4 bg-white rounded-3xl border border-stone-200/90 shadow-2xs p-5 flex flex-col min-h-0 overflow-hidden">
+        <aside className="md:col-span-4 bg-surface rounded-3xl border border-stone-200/90 shadow-2xs p-5 flex flex-col min-h-0 overflow-hidden">
           <div className="flex items-center justify-between pb-3 border-b border-stone-100 shrink-0">
             <div>
               <h3 className="text-xl font-extrabold text-slate-900">
@@ -412,14 +412,14 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
                   className={`w-full text-left p-3.5 rounded-2xl border flex items-center gap-3 transition active:scale-[0.99] ${
                     checked
                       ? 'bg-stone-50 border-stone-200 line-through text-stone-400 opacity-70'
-                      : 'bg-[#FAF8F5] border-stone-200/80 hover:border-amber-300 text-slate-800'
+                      : 'bg-canvas border-stone-200/80 hover:border-amber-300 text-slate-800'
                   }`}
                 >
                   <span
                     className={`w-8 h-8 min-w-[32px] min-h-[32px] rounded-xl border-2 flex items-center justify-center shrink-0 transition ${
                       checked
                         ? 'border-emerald-600 bg-emerald-600 text-white'
-                        : 'border-stone-300 bg-white'
+                        : 'border-stone-300 bg-surface'
                     }`}
                   >
                     {checked && <Check className="w-5 h-5" />}
@@ -435,7 +435,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
                   </div>
 
                   {(ing.quantity || ing.unit) && (
-                    <span className="text-xs font-extrabold bg-white px-2.5 py-1 rounded-xl border border-stone-200 text-slate-700 shrink-0">
+                    <span className="text-xs font-extrabold bg-surface px-2.5 py-1 rounded-xl border border-stone-200 text-slate-700 shrink-0">
                       {ing.quantity ?? ''} {ing.unit}
                     </span>
                   )}
@@ -446,7 +446,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
         </aside>
 
         {/* Right Column: Step-by-Step Cooking Workspace */}
-        <main className="md:col-span-8 bg-white rounded-3xl border border-stone-200/90 shadow-2xs p-6 flex flex-col min-h-0 overflow-hidden">
+        <main className="md:col-span-8 bg-surface rounded-3xl border border-stone-200/90 shadow-2xs p-6 flex flex-col min-h-0 overflow-hidden">
           {/* Active Floating Kitchen Timers Bar */}
           {activeTimers.length > 0 && (
             <div className="mb-4 pb-4 border-b border-stone-100 flex flex-wrap gap-2.5 shrink-0">
@@ -481,7 +481,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
                         <button
                           type="button"
                           onClick={() => toggleTimer(t.id)}
-                          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-white hover:bg-stone-50 border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95 transition"
+                          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-surface hover:bg-stone-50 border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95 transition"
                           title={t.isRunning ? 'Pause' : 'Start'}
                         >
                           {t.isRunning ? (
@@ -494,7 +494,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
                       <button
                         type="button"
                         onClick={() => resetTimer(t.id)}
-                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-white hover:bg-stone-50 border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95 transition"
+                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-surface hover:bg-stone-50 border border-stone-200 flex items-center justify-center text-slate-700 active:scale-95 transition"
                         title="Reset"
                       >
                         <RotateCcw className="w-4 h-4" />
@@ -502,7 +502,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
                       <button
                         type="button"
                         onClick={() => removeTimer(t.id)}
-                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-white hover:bg-rose-50 border border-stone-200 flex items-center justify-center text-stone-400 hover:text-rose-600 active:scale-95 transition"
+                        className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-surface hover:bg-rose-50 border border-stone-200 flex items-center justify-center text-stone-400 hover:text-rose-600 active:scale-95 transition"
                         title="Dismiss"
                       >
                         <X className="w-4 h-4" />
@@ -583,7 +583,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
                     className={`h-14 min-h-[48px] px-6 rounded-2xl font-extrabold text-base flex items-center gap-2.5 transition active:scale-95 border ${
                       doneSteps.has(currentStepIdx)
                         ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
-                        : 'bg-white border-stone-200 text-slate-700 hover:bg-stone-50'
+                        : 'bg-surface border-stone-200 text-slate-700 hover:bg-stone-50'
                     }`}
                   >
                     <Check
@@ -630,7 +630,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
                     className={`p-5 rounded-2xl border flex gap-4 cursor-pointer transition ${
                       done
                         ? 'bg-stone-50 border-stone-200 opacity-60'
-                        : 'bg-[#FAF8F5] border-stone-200/90 hover:border-amber-400 hover:bg-amber-50/30'
+                        : 'bg-canvas border-stone-200/90 hover:border-amber-400 hover:bg-amber-50/30'
                     }`}
                   >
                     <span
@@ -650,7 +650,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
                             e.stopPropagation();
                             startTimer(stepTimer.label, stepTimer.seconds);
                           }}
-                          className="h-10 min-h-[40px] px-3.5 rounded-xl bg-white border border-stone-200 hover:border-amber-400 text-xs font-bold text-slate-700 flex items-center gap-1.5 shadow-2xs active:scale-95 transition"
+                          className="h-10 min-h-[40px] px-3.5 rounded-xl bg-surface border border-stone-200 hover:border-amber-400 text-xs font-bold text-slate-700 flex items-center gap-1.5 shadow-2xs active:scale-95 transition"
                         >
                           <Clock className="w-3.5 h-3.5 text-amber-600" />
                           <span>Start {stepTimer.label}</span>

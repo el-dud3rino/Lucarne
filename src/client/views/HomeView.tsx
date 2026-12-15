@@ -1,4 +1,5 @@
 import { ItemTags } from '../components/ItemTags.js';
+import { personBg, personInk } from '../lib/personColors.js';
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CalendarDays, Check, ChevronRight, ListChecks, MapPin, Plus, Sparkles, Star, UtensilsCrossed } from 'lucide-react';
@@ -53,7 +54,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ members, settings, onOpenTab
 
 /* ------------------------------------------------------------------ helpers */
 
-const panel = 'rounded-3xl bg-white border border-stone-200/90 shadow-2xs flex flex-col max-md:shrink-0 md:min-h-0 overflow-hidden';
+const panel = 'rounded-3xl bg-surface border border-stone-200/90 shadow-2xs flex flex-col max-md:shrink-0 md:min-h-0 overflow-hidden';
 const openBtn =
   'h-10 min-h-[40px] min-w-[40px] px-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-bold flex items-center gap-1 shrink-0 active:scale-95 transition';
 
@@ -345,7 +346,7 @@ const ChoresStrip: React.FC<{ members: FamilyMember[]; dateStr: string; onOpenTa
           onClick={() => tap(chore)}
           aria-pressed={Boolean(comp)}
           className={`w-full min-h-[48px] rounded-xl px-3 py-2 flex items-center gap-2.5 text-left border transition active:scale-[0.98] ${
-            comp ? 'bg-stone-50 border-stone-100' : 'bg-white border-stone-200 hover:border-stone-300'
+            comp ? 'bg-stone-50 border-stone-100' : 'bg-surface border-stone-200 hover:border-stone-300'
           }`}
         >
           <span className="text-xl shrink-0" aria-hidden>
@@ -372,7 +373,7 @@ const ChoresStrip: React.FC<{ members: FamilyMember[]; dateStr: string; onOpenTa
                   setClaiming(null);
                   toggle.mutate({ choreId: chore.id, completedByMemberId: p.id });
                 }}
-                style={{ backgroundColor: p.colorBg, color: p.colorText }}
+                style={{ backgroundColor: personBg(p.colorBg), color: personInk(p.colorText) }}
                 className="h-10 min-h-[40px] min-w-[40px] px-3 rounded-full text-xs font-extrabold flex items-center gap-1"
               >
                 <span aria-hidden>{p.emoji}</span> {p.name}
@@ -388,10 +389,10 @@ const ChoresStrip: React.FC<{ members: FamilyMember[]; dateStr: string; onOpenTa
     const left = list.filter((c) => !doneBy.has(c.id)).length;
     const pct = list.length ? Math.round(((list.length - left) / list.length) * 100) : 0;
     return (
-      <div key={key} className="w-[250px] shrink-0 md:w-auto md:flex-1 md:basis-0 md:min-w-[176px] md:max-w-[264px] snap-start rounded-2xl flex flex-col md:min-h-0 overflow-hidden" style={{ backgroundColor: tint }}>
+      <div key={key} className="w-[250px] shrink-0 md:w-auto md:flex-1 md:basis-0 md:min-w-[176px] md:max-w-[264px] snap-start rounded-2xl flex flex-col md:min-h-0 overflow-hidden" style={{ backgroundColor: personBg(tint) }}>
         <div className="px-3 pt-3 pb-2 shrink-0">
           {header}
-          <div className="mt-2 h-1.5 rounded-full bg-white/80 overflow-hidden">
+          <div className="mt-2 h-1.5 rounded-full bg-surface/80 overflow-hidden">
             <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, backgroundColor: accent }} />
           </div>
         </div>
@@ -423,7 +424,7 @@ const ChoresStrip: React.FC<{ members: FamilyMember[]; dateStr: string; onOpenTa
           const left = mine.filter((c) => !doneBy.has(c.id)).length;
           return column(
             p.id,
-            <div className="flex items-center gap-2" style={{ color: p.colorText }}>
+            <div className="flex items-center gap-2" style={{ color: personInk(p.colorText) }}>
               <span className="w-9 h-9 rounded-full flex items-center justify-center text-lg shrink-0" style={{ backgroundColor: p.colorAccent }}>
                 {p.emoji || p.initial}
               </span>
@@ -432,7 +433,7 @@ const ChoresStrip: React.FC<{ members: FamilyMember[]; dateStr: string; onOpenTa
                 {/* Stars sit on the second line so narrow wall columns keep room for the name. */}
                 <span className="flex items-center gap-1.5 text-[11px] font-bold">
                   <span className="opacity-70 truncate">{mine.length ? (left ? `${left} left` : 'All done') : 'Free day'}</span>
-                  <span className="flex items-center gap-0.5 font-extrabold bg-white/80 rounded-full px-1.5 shrink-0" title="Stars earned today">
+                  <span className="flex items-center gap-0.5 font-extrabold bg-surface/80 rounded-full px-1.5 shrink-0" title="Stars earned today">
                     <Star className="w-3 h-3 fill-amber-400 text-amber-400" /> {starsToday.get(p.id) ?? 0}
                   </span>
                 </span>
@@ -447,7 +448,7 @@ const ChoresStrip: React.FC<{ members: FamilyMember[]; dateStr: string; onOpenTa
           column(
             'shared',
             <div className="flex items-center gap-2 text-slate-700">
-              <span className="w-9 h-9 rounded-full flex items-center justify-center text-lg shrink-0 bg-white">🙋</span>
+              <span className="w-9 h-9 rounded-full flex items-center justify-center text-lg shrink-0 bg-surface">🙋</span>
               <span className="flex-1 min-w-0">
                 <span className="block font-extrabold">Up for grabs</span>
                 <span className="block text-[11px] font-bold opacity-70">Anyone can earn these</span>
@@ -548,7 +549,7 @@ const ListColumn: React.FC<{ list: TaskList }> = ({ list }) => {
           placeholder={list.isGrocery ? 'Add an item…' : 'Add a to-do…'}
           aria-label={`Add to ${list.name}`}
           enterKeyHint="done"
-          className="flex-1 min-w-0 h-10 px-3 rounded-xl bg-white border border-stone-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
+          className="flex-1 min-w-0 h-10 px-3 rounded-xl bg-surface border border-stone-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500"
         />
         <button
           type="submit"
@@ -570,7 +571,7 @@ const ListColumn: React.FC<{ list: TaskList }> = ({ list }) => {
               toggle.mutate(item);
             }}
             className={`w-full min-h-[40px] rounded-xl border px-3 py-1.5 flex items-center gap-2.5 text-left active:scale-[0.98] transition ${
-              item.checked ? 'bg-stone-50 border-stone-100' : 'bg-white border-stone-200'
+              item.checked ? 'bg-stone-50 border-stone-100' : 'bg-surface border-stone-200'
             }`}
           >
             <span

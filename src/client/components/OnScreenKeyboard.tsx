@@ -310,11 +310,11 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({ enabled }) =
     <div
       ref={keyboardRef}
       onPointerDown={(e) => e.preventDefault()}
-      className="hidden md:block fixed inset-x-0 bottom-0 z-[100] bg-[#EFECE6]/98 backdrop-blur-md border-t border-stone-300 shadow-2xl px-6 pt-2.5 pb-4 select-none"
+      className="hidden md:block fixed inset-x-0 bottom-0 z-[100] bg-panel/98 backdrop-blur-md border-t border-stone-300 shadow-2xl px-6 pt-2.5 pb-4 select-none"
     >
       {/* Top Preview & Quick-Tap Bar */}
       <div className="max-w-5xl mx-auto flex items-center justify-between gap-3 mb-2.5">
-        <div className="flex items-center gap-2 flex-1 min-w-0 bg-white rounded-xl px-4 py-2 border border-stone-200 shadow-xs">
+        <div className="flex items-center gap-2 flex-1 min-w-0 bg-surface rounded-xl px-4 py-2 border border-stone-200 shadow-xs">
           <span className="text-xs font-semibold uppercase tracking-wider text-stone-400 shrink-0">
             {target.placeholder || 'Typing'}
           </span>
@@ -342,7 +342,7 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({ enabled }) =
               key={chip}
               type="button"
               onClick={() => insertText(previewVal ? ` ${chip}` : chip)}
-              className="h-10 min-h-[40px] px-3.5 py-2 rounded-xl bg-white hover:bg-amber-50 active:scale-95 border border-stone-200 text-sm font-medium text-slate-700 transition flex items-center justify-center"
+              className="h-10 min-h-[40px] px-3.5 py-2 rounded-xl bg-surface hover:bg-amber-50 active:scale-95 border border-stone-200 text-sm font-medium text-slate-700 transition flex items-center justify-center"
             >
               {chip}
             </button>
@@ -389,7 +389,7 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({ enabled }) =
                   key={ch}
                   type="button"
                   onClick={() => insertText(display)}
-                  className="flex-1 max-w-[84px] h-14 rounded-xl bg-white hover:bg-stone-50 active:bg-sky-100 active:scale-95 border border-stone-200/90 shadow-xs text-xl font-semibold text-slate-800 transition"
+                  className="flex-1 max-w-[84px] h-14 rounded-xl bg-surface hover:bg-stone-50 active:bg-sky-100 active:scale-95 border border-stone-200/90 shadow-xs text-xl font-semibold text-slate-800 transition"
                 >
                   {display}
                 </button>
@@ -438,21 +438,21 @@ export const OnScreenKeyboard: React.FC<OnScreenKeyboardProps> = ({ enabled }) =
           <button
             type="button"
             onClick={() => insertText(', ')}
-            className="w-16 h-14 rounded-xl bg-white active:scale-95 border border-stone-200 font-bold text-xl text-slate-700 shadow-xs"
+            className="w-16 h-14 rounded-xl bg-surface active:scale-95 border border-stone-200 font-bold text-xl text-slate-700 shadow-xs"
           >
             ,
           </button>
           <button
             type="button"
             onClick={() => insertText(' ')}
-            className="flex-1 max-w-xl h-14 rounded-xl bg-white hover:bg-stone-50 active:bg-sky-50 active:scale-[0.99] border border-stone-200 font-medium text-stone-400 shadow-xs text-base"
+            className="flex-1 max-w-xl h-14 rounded-xl bg-surface hover:bg-stone-50 active:bg-sky-50 active:scale-[0.99] border border-stone-200 font-medium text-stone-400 shadow-xs text-base"
           >
             space
           </button>
           <button
             type="button"
             onClick={() => insertText('.')}
-            className="w-16 h-14 rounded-xl bg-white active:scale-95 border border-stone-200 font-bold text-xl text-slate-700 shadow-xs"
+            className="w-16 h-14 rounded-xl bg-surface active:scale-95 border border-stone-200 font-bold text-xl text-slate-700 shadow-xs"
           >
             .
           </button>

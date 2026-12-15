@@ -1,0 +1,8 @@
+{
+  "id": "night",
+  "name": "Night",
+  "author": "Lucarne",
+  "description": "Dark and easy on the eyes for evenings. Every screen, same layout.",
+  "mode": "dark",
+  "preview": { "canvas": "#151311", "surface": "#1f1c1a", "ink": "#f1f5f9", "accent": "#0284c7" }
+}

@@ -27,6 +27,7 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY keep-bridge/keep_bridge.py keep-bridge/login.py keep-bridge/
 COPY scripts/keep-login.mjs scripts/
+COPY themes ./themes
 COPY .env.example README.md LICENSE ./
 RUN mkdir -p /app/data && chown -R node:node /app/data
 USER node

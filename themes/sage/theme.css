@@ -1,0 +1,20 @@
+/* Sage: a light theme. Shows the two easy levers: the role colors, and swapping one accent
+   family for another (Lucarne's sky-blue accents become teal). */
+:root {
+  --color-canvas: #eef2ec;
+  --color-surface: #fbfcfa;
+  --color-panel: #e3e9e0;
+
+  /* sky -> teal */
+  --color-sky-50: oklch(98.4% 0.014 180.72);
+  --color-sky-100: oklch(95.3% 0.051 180.801);
+  --color-sky-200: oklch(91% 0.096 180.426);
+  --color-sky-300: oklch(85.5% 0.138 181.071);
+  --color-sky-400: oklch(77.7% 0.152 181.912);
+  --color-sky-500: oklch(70.4% 0.14 182.503);
+  --color-sky-600: oklch(60% 0.118 184.704);
+  --color-sky-700: oklch(51.1% 0.096 186.391);
+  --color-sky-800: oklch(43.7% 0.078 188.216);
+  --color-sky-900: oklch(38.6% 0.063 188.416);
+  --color-sky-950: oklch(27.7% 0.046 192.524);
+}

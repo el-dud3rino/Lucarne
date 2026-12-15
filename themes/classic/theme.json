@@ -1,0 +1,8 @@
+{
+  "id": "classic",
+  "name": "Classic",
+  "author": "Lucarne",
+  "description": "Lucarne's original look: warm paper, white cards, sky-blue accents.",
+  "mode": "light",
+  "preview": { "canvas": "#faf8f5", "surface": "#ffffff", "ink": "#1e293b", "accent": "#0284c7" }
+}
