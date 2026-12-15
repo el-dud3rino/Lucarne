@@ -386,7 +386,7 @@ sudo -u lucarne nano .env        # add your Google client ID/secret (see above)
 **Or skip the build with a release download.** Each [GitHub release](https://github.com/el-dud3rino/Lucarne/releases) has a prebuilt `lucarne-vX.Y.Z.tar.gz`. It installs faster and needs no build tools:
 ```bash
 sudo useradd --system --create-home --shell /usr/sbin/nologin lucarne
-curl -fsSL -o /tmp/lucarne.tar.gz https://github.com/el-dud3rino/Lucarne/releases/download/v0.2.2/lucarne-v0.2.2.tar.gz
+curl -fsSL -o /tmp/lucarne.tar.gz https://github.com/el-dud3rino/Lucarne/releases/download/v0.3.0/lucarne-v0.3.0.tar.gz
 sudo mkdir -p /opt/lucarne
 sudo tar -xzf /tmp/lucarne.tar.gz -C /opt/lucarne --strip-components=1
 sudo chown -R lucarne:lucarne /opt/lucarne

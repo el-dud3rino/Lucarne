@@ -6,6 +6,10 @@ The release workflow stops if the tagged version has no section.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
+**Themes, holiday decorations and Google Tasks.** Pick a look for the wall, from Night and Sage to Elven Forest, or let Lucarne offer Christmas, Thanksgiving, Easter and 4th of July themes ahead of each holiday and switch back after. Google Tasks now fill a To-Do list, and deleted Google Calendar events leave the wall.
+
 ### Added
 
 - **Decorated themes:** Elven Forest, plus holiday themes for Easter, the 4th of July, Thanksgiving and Christmas. A theme can now hang pictures over the screen (lights or a garland along the top bar, vines, holly on the cards) and add falling snow, drifting leaves or fireflies. Decorations never block a tap, sit under dialogs and the photo frame, and can be set to On, No motion or Off in Settings → Theme. Themes may use SVG pictures (checked for scripts). See THEMES.md → Decorations.
