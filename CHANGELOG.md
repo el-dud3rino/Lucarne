@@ -6,6 +6,10 @@ The release workflow stops if the tagged version has no section.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-15
+
+**A weather page, a roomier Home, and calendar sync you can trust.** New and changed Google events now always arrive, people you tag in Lucarne stay tagged, and Google Keep sync works in Docker.
+
 ### Added
 - Home shows drive time on today's events, the same as the calendar: "Mom driving · 20 min · leave 3:40 PM".
 - **Weather page.** Tap the weather in the top right corner for today's conditions (feels like, rain chance, wind, humidity, UV, sunrise and sunset), the next 12 hours, and the next 5 days. Back returns to where you were.
