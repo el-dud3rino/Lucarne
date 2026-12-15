@@ -459,6 +459,19 @@ interface GoogleSyncEvent {
 /** Safety cap on pages per calendar per sync (500 events a page). */
 const MAX_SYNC_PAGES = 40;
 
+/**
+ * How often each calendar does a full, reconciling sync instead of an incremental one. Incremental
+ * syncs only see what Google reports; a full sync also removes events Google no longer has
+ * (deleted while a token was stale or expired, or whole repeating series).
+ */
+export const FULL_RESYNC_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+/** Days of history a full sync asks Google for; older local events are left alone. */
+const FULL_SYNC_HISTORY_DAYS = 45;
+
+/** A full listing that comes back empty while this many local events would go is not trusted. */
+const EMPTY_LISTING_GUARD = 5;
+
 /** How often holiday calendars are checked by the background sync. */
 export const HOLIDAY_SYNC_INTERVAL_MS = 12 * 60 * 60 * 1000;
 
@@ -486,6 +499,7 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
     category: string | null;
     sync_token: string | null;
     last_synced_at: string | null;
+    last_full_sync_at: string | null;
   }>;
 
   const summary: CalendarSyncSummary = { synced: 0, failed: [] };
@@ -505,6 +519,9 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
 
       // Google pages its answer: only the LAST page has nextSyncToken. Read every page,
       // or later changes are never seen and the old token is reused forever.
+      const minDate = new Date();
+      minDate.setDate(minDate.getDate() - FULL_SYNC_HISTORY_DAYS);
+      const timeMin = minDate.toISOString();
       const fetchAllPages = async (syncToken: string | null) => {
         const items: GoogleSyncEvent[] = [];
         let pageToken: string | undefined;
@@ -513,9 +530,7 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
           if (syncToken) {
             params.set('syncToken', syncToken);
           } else {
-            const minDate = new Date();
-            minDate.setDate(minDate.getDate() - 45);
-            params.set('timeMin', minDate.toISOString());
+            params.set('timeMin', timeMin);
           }
           if (pageToken) params.set('pageToken', pageToken);
           const res = await fetch(
@@ -537,13 +552,38 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
         throw new Error(`Google Calendar returned more than ${MAX_SYNC_PAGES} pages; sync stopped`);
       };
 
-      let result = await fetchAllPages(src.sync_token);
+      // Once a day (and whenever there's no token or it expired) read the whole calendar so
+      // events deleted in Google but never reported to us get removed too.
+      const fullDue =
+        !src.last_full_sync_at || !(Date.now() - Date.parse(src.last_full_sync_at) < FULL_RESYNC_INTERVAL_MS);
+      let full = fullDue || !src.sync_token;
+      let result = await fetchAllPages(full ? null : src.sync_token);
       if (result.gone) {
         db.prepare('UPDATE calendar_sources SET sync_token = NULL WHERE id = ?').run(src.id);
+        full = true;
         result = await fetchAllPages(null);
       }
       if (result.gone) throw new Error('Google Calendar sync token expired twice');
       const data = { items: result.items, nextSyncToken: result.nextSyncToken };
+
+      // Full listing: anything we have from this calendar (inside the window Google listed)
+      // that Google didn't return was deleted there.
+      let staleIds: string[] = [];
+      if (full) {
+        const seen = new Set(data.items.filter((e) => e.status !== 'cancelled').map((e) => e.id));
+        const windowStart = Date.parse(timeMin);
+        const local = db
+          .prepare('SELECT id, external_event_id, end_iso FROM events WHERE calendar_source_id = ? AND external_event_id IS NOT NULL')
+          .all(src.id) as Array<{ id: string; external_event_id: string; end_iso: string }>;
+        staleIds = local
+          .filter((e) => !seen.has(e.external_event_id) && !(Date.parse(e.end_iso) < windowStart))
+          .map((e) => e.id);
+        if (seen.size === 0 && staleIds.length > EMPTY_LISTING_GUARD) {
+          throw new Error(
+            `Google Calendar listed no events but ${staleIds.length} are on the wall; not removing them (will retry)`
+          );
+        }
+      }
 
       const nowIso = new Date().toISOString();
       runTransaction(() => {
@@ -569,10 +609,14 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
             | undefined;
 
           if (gEv.status === 'cancelled') {
-            if (existing) {
-              db.prepare('DELETE FROM events WHERE id = ?').run(existing.id);
-              anyChanged = true;
-            }
+            // A cancelled id may be a whole repeating series: we store each occurrence as
+            // "<seriesId>_<date>", so remove those too.
+            const removed = db
+              .prepare(
+                `DELETE FROM events WHERE calendar_source_id = ? AND (external_event_id = ? OR external_event_id LIKE ? ESCAPE '\\')`
+              )
+              .run(src.id, gEv.id, `${gEv.id.replace(/[\\%_]/g, (c) => `\\${c}`)}\\_%`);
+            if (Number(removed.changes) > 0) anyChanged = true;
             continue;
           }
 
@@ -651,9 +695,16 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
           anyChanged = true;
         }
 
+        if (staleIds.length > 0) {
+          const del = db.prepare('DELETE FROM events WHERE id = ?');
+          for (const id of staleIds) del.run(id);
+          anyChanged = true;
+        }
+
         db.prepare(
           'UPDATE calendar_sources SET sync_token = ?, last_synced_at = ?, sync_error = NULL WHERE id = ?'
         ).run(data.nextSyncToken || src.sync_token, nowIso, src.id);
+        if (full) db.prepare('UPDATE calendar_sources SET last_full_sync_at = ? WHERE id = ?').run(nowIso, src.id);
       });
       summary.synced += 1;
     } catch (err) {
