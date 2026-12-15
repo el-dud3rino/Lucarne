@@ -17,6 +17,7 @@ import { categoryForEvent, isEventCategory } from '../../shared/eventCategories.
 import { orderAisles } from '../../shared/groceryClassifier.js';
 import type { AppSettings, CalendarSource, FamilyMember, GoogleAccountInfo } from '../../shared/types.js';
 import { DEFAULT_THEME_ID, findTheme } from '../services/themes.js';
+import { noteThemeChange } from '../services/holidayThemes.js';
 import { ensureTasksList, hasTasksScope, syncGoogleTasks, TASKS_HORIZON_CHOICES } from '../services/googleTasks.js';
 
 export const settingsRouter = new Hono();
@@ -78,6 +79,10 @@ export function loadAppSettings(): AppSettings & {
     homeAddress: getHomeAddress(),
     themeId: typeof map.themeId === 'string' && map.themeId ? map.themeId : DEFAULT_THEME_ID,
     themeDecorations: map.themeDecorations === 'still' || map.themeDecorations === 'off' ? map.themeDecorations : 'all',
+    holidayOffers: map.holidayOffers !== false,
+    holidayNeverAsk: Array.isArray(map.holidayNeverAsk) ? map.holidayNeverAsk.filter((x: unknown) => typeof x === 'string') : [],
+    themeBeforeHoliday: typeof map.themeBeforeHoliday === 'string' ? map.themeBeforeHoliday : null,
+    holidayRevertAfter: typeof map.holidayRevertAfter === 'string' ? map.holidayRevertAfter : null,
     lastBackupAt: map.lastBackupAt ? String(map.lastBackupAt) : null,
   };
 }
@@ -126,7 +131,14 @@ settingsRouter.put('/', async (c) => {
     'homeAddress',
     'themeId',
     'themeDecorations',
+    'holidayOffers',
+    'holidayNeverAsk',
   ] as const;
+
+  if (body.holidayOffers !== undefined && typeof body.holidayOffers !== 'boolean') return c.json({ error: 'holidayOffers must be true or false' }, 400);
+  if (body.holidayNeverAsk !== undefined && (!Array.isArray(body.holidayNeverAsk) || body.holidayNeverAsk.some((x) => typeof x !== 'string'))) {
+    return c.json({ error: 'holidayNeverAsk must be a list of theme ids' }, 400);
+  }
 
   if (body.themeDecorations !== undefined && !['all', 'still', 'off'].includes(body.themeDecorations as string)) {
     return c.json({ error: 'themeDecorations must be all, still or off' }, 400);
@@ -136,6 +148,7 @@ settingsRouter.put('/', async (c) => {
     const theme = typeof body.themeId === 'string' ? findTheme(body.themeId) : undefined;
     if (!theme) return c.json({ error: 'No theme with that name' }, 400);
     if (theme.error) return c.json({ error: `That theme can't be used: ${theme.error}` }, 400);
+    noteThemeChange(loadAppSettings().themeId, body.themeId as string);
   }
 
   for (const key of allowedKeys) {

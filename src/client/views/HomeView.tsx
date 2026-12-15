@@ -1,4 +1,5 @@
 import { ItemTags } from '../components/ItemTags.js';
+import { HolidayThemeOffer } from '../components/HolidayThemeOffer.js';
 import { personBg, personInk } from '../lib/personColors.js';
 import React, { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -48,6 +49,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ members, settings, onOpenTab
         <ChoresStrip members={members} dateStr={dateStr} onOpenTab={onOpenTab} />
         <ListsStrip onOpenTab={onOpenTab} />
       </div>
+      <HolidayThemeOffer />
     </div>
   );
 };

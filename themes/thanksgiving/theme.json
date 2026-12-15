@@ -2,12 +2,12 @@
   "id": "thanksgiving",
   "name": "Thanksgiving",
   "author": "Lucarne",
-  "description": "Harvest colors, a garland of autumn leaves, a cornucopia and leaves drifting down.",
+  "description": "Harvest colors, a garland of autumn leaves, acorns on the cards and leaves drifting down.",
   "mode": "light",
-  "preview": { "canvas": "#f8efe2", "surface": "#fffaf2", "ink": "#1e293b", "accent": "#ea580c", "picture": "images/cornucopia.svg" },
+  "preview": {"canvas": "#f8efe2", "surface": "#fffaf2", "ink": "#1e293b", "accent": "#ea580c", "picture": "images/acorn.svg"},
   "decorations": [
-    { "image": "images/bunting.svg", "region": "header", "place": "bottom", "size": 46, "repeat": true, "shiftY": 36, "onPhone": true },
-    { "image": "images/cornucopia.svg", "region": "screen", "place": "bottom-right", "size": 250, "shiftX": 6, "shiftY": 8, "opacity": 0.97 }
+    {"image": "images/bunting.svg", "region": "header", "place": "bottom", "size": 46, "repeat": true, "shiftY": 36, "onPhone": true}
   ],
-  "particles": { "kind": "falling", "images": ["images/leaf-1.svg", "images/leaf-2.svg", "images/leaf-3.svg"], "count": 14, "size": 26 }
+  "particles": {"kind": "falling", "images": ["images/leaf-1.svg", "images/leaf-2.svg", "images/leaf-3.svg"], "count": 14, "size": 26},
+  "holiday": {"name": "Thanksgiving", "date": {"month": 11, "weekday": 4, "nth": 4}}
 }

@@ -10,6 +10,7 @@ import {
   validateManifest,
   type ThemeManifest,
 } from '../../shared/themeValidation.js';
+import { localToday, upcomingHoliday } from '../../shared/holidays.js';
 
 /** Themes shipped with Lucarne (repo/image `themes/`) and ones the household adds (`data/themes/`). */
 export const BUILT_IN_THEMES_DIR = path.resolve(process.env.LUCARNE_THEMES_DIR || './themes');
@@ -90,8 +91,10 @@ export function listThemes(): ThemeInfo[] {
       ? { id, name: id, builtIn: false, error: `"${id}" is the name of a built-in theme; rename the folder and its id` }
       : readTheme(path.join(USER_THEMES_DIR, id), id, false)
   );
-  // Classic first, then the other built-ins, then the household's own.
-  builtIn.sort((a, b) => (a.id === DEFAULT_THEME_ID ? -1 : b.id === DEFAULT_THEME_ID ? 1 : a.id.localeCompare(b.id)));
+  // Classic, then everyday themes A-Z, then holiday themes in the order they come up.
+  const today = localToday();
+  const rank = (t: ThemeInfo) => (t.id === DEFAULT_THEME_ID ? '0' : t.holiday && !t.error ? `2${upcomingHoliday(t.holiday, today).date}` : `1${t.id}`);
+  builtIn.sort((a, b) => rank(a).localeCompare(rank(b)));
   return [...builtIn, ...user];
 }
 

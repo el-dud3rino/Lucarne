@@ -57,10 +57,12 @@ test('Themes: built-ins and household themes are listed, checked, served and cho
 
     const list = (await (await app.request('/api/themes')).json()) as Array<any>;
     const byId = Object.fromEntries(list.map((t) => [t.id + (t.builtIn ? '' : ':user'), t]));
+    const builtIns = list.filter((t) => t.builtIn).map((t) => t.id);
+    assert.deepEqual(builtIns.slice(0, 4), ['classic', 'elven-forest', 'night', 'sage'], 'Classic, then everyday themes');
     assert.deepEqual(
-      list.filter((t) => t.builtIn).map((t) => t.id),
-      ['classic', 'christmas', 'elven-forest', 'night', 'sage', 'thanksgiving'],
-      'built-ins, Classic first'
+      [...builtIns.slice(4)].sort(),
+      ['christmas', 'easter', 'fourth-of-july', 'thanksgiving'],
+      'then holiday themes (in the order they come up)'
     );
     assert.ok(list.filter((t) => t.builtIn).every((t) => !t.error), 'built-in themes pass their own checks');
     assert.equal(byId['harbor:user'].error, undefined);
@@ -89,7 +91,7 @@ test('Themes: built-ins and household themes are listed, checked, served and cho
     assert.equal(res.status, 200);
     assert.equal(res.headers.get('content-type'), 'image/svg+xml');
     assert.match(res.headers.get('content-security-policy')!, /sandbox/);
-    res = await get('/themes/christmas/images/wreath.svg');
+    res = await get('/themes/christmas/images/holly.svg');
     assert.equal(res.status, 200);
     for (const bad of [
       '/themes/harbor/notes.txt',

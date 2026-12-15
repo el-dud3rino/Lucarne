@@ -56,6 +56,10 @@ const FALLBACK_SETTINGS: AppSettings = {
   geminiApiKeyConfigured: false,
   themeId: 'classic',
   themeDecorations: 'all',
+  holidayOffers: true,
+  holidayNeverAsk: [],
+  themeBeforeHoliday: null,
+  holidayRevertAfter: null,
   lastBackupAt: null,
 };
 

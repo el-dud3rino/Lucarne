@@ -6,6 +6,8 @@
  * must sit in the theme's own folder and be referenced with relative url()s).
  */
 
+import { holidayDateProblem, type ThemeHoliday } from './holidays.js';
+
 export interface ThemeManifest {
   id: string;
   name: string;
@@ -18,6 +20,8 @@ export interface ThemeManifest {
   decorations?: ThemeDecoration[];
   /** Something gently falling or drifting across the screen (snow, leaves, fireflies). */
   particles?: ThemeParticles;
+  /** A holiday theme: offered on Home ahead of the date, and switched back afterwards. */
+  holiday?: ThemeHoliday;
   /** Lucarne theme format version (1). */
   version?: number;
 }
@@ -247,6 +251,19 @@ export function validateManifest(raw: unknown, folderId: string): { manifest?: T
     if (!r.particles) return { error: r.error };
     particles = r.particles;
   }
+  let holiday: ThemeHoliday | undefined;
+  if (m.holiday !== undefined) {
+    const h = m.holiday as Record<string, unknown>;
+    if (!h || typeof h !== 'object') return { error: '"holiday" must be an object' };
+    if (typeof h.name !== 'string' || !h.name.trim() || h.name.length > 40) return { error: 'holiday.name is required (up to 40 characters)' };
+    const bad = holidayDateProblem(h.date);
+    if (bad) return { error: `holiday.date ${bad}` };
+    const before = num(h.offerDaysBefore, 0, 60, 21);
+    const after = num(h.keepDaysAfter, 0, 14, 0);
+    if (before === null || !Number.isInteger(before)) return { error: 'holiday.offerDaysBefore must be 0-60 days' };
+    if (after === null || !Number.isInteger(after)) return { error: 'holiday.keepDaysAfter must be 0-14 days' };
+    holiday = { name: h.name.trim(), date: h.date as ThemeHoliday['date'], offerDaysBefore: before, keepDaysAfter: after };
+  }
   return {
     manifest: {
       id: folderId,
@@ -257,6 +274,7 @@ export function validateManifest(raw: unknown, folderId: string): { manifest?: T
       preview,
       decorations,
       particles,
+      holiday,
       version: typeof m.version === 'number' ? m.version : 1,
     },
   };

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Palette, RefreshCw, Sparkles } from 'lucide-react';
 import { apiFetch } from '../lib/api.js';
 import type { AppSettings } from '../../shared/types.js';
+import { localToday, upcomingHoliday, type ThemeHoliday } from '../../shared/holidays.js';
 
 interface ThemeInfo {
   id: string;
@@ -13,6 +14,7 @@ interface ThemeInfo {
   preview?: { canvas?: string; surface?: string; ink?: string; accent?: string; picture?: string };
   decorations?: unknown[];
   particles?: unknown;
+  holiday?: ThemeHoliday;
   builtIn: boolean;
   error?: string;
 }
@@ -24,7 +26,13 @@ const DECOR_MODES: Array<{ id: AppSettings['themeDecorations']; label: string }>
   { id: 'off', label: 'Off' },
 ];
 
-export const ThemeSection: React.FC<{ themeId: string; decorations: AppSettings['themeDecorations'] }> = ({ themeId, decorations }) => {
+const shortDate = (ymd: string) =>
+  new Date(`${ymd}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+export const ThemeSection: React.FC<{ settings: AppSettings }> = ({ settings }) => {
+  const themeId = settings.themeId || 'classic';
+  const decorations = settings.themeDecorations || 'all';
+  const today = localToday();
   const queryClient = useQueryClient();
   const themesQuery = useQuery({ queryKey: ['themes'], queryFn: () => apiFetch<ThemeInfo[]>('/api/themes') });
   const choose = useMutation({
@@ -88,6 +96,9 @@ export const ThemeSection: React.FC<{ themeId: string; decorations: AppSettings[
               </div>
               <div className="px-1 pt-1 text-[10px] font-bold uppercase tracking-wider text-stone-400">
                 {t.builtIn ? 'Built in' : `Added${t.author ? ` · ${t.author}` : ''}`}
+                {t.holiday && !t.error && (
+                  <span className="text-amber-600"> · {t.holiday.name}, {shortDate(upcomingHoliday(t.holiday, today).date)}</span>
+                )}
               </div>
             </button>
           );
@@ -114,6 +125,32 @@ export const ThemeSection: React.FC<{ themeId: string; decorations: AppSettings[
           <span className="text-xs text-stone-500">Pictures and effects never block a tap. "No motion" keeps them still.</span>
         </div>
       )}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm" data-testid="holiday-offers">
+        <label className="flex items-center gap-2 font-bold text-slate-700 cursor-pointer">
+          <input
+            type="checkbox"
+            className="w-5 h-5 accent-sky-600"
+            checked={settings.holidayOffers !== false}
+            onChange={(e) => choose.mutate({ holidayOffers: e.target.checked })}
+          />
+          Offer holiday themes on Home ahead of each holiday
+        </label>
+        {(settings.holidayNeverAsk?.length ?? 0) > 0 && (
+          <button
+            type="button"
+            onClick={() => choose.mutate({ holidayNeverAsk: [] })}
+            className="text-xs font-bold text-sky-700 hover:underline"
+          >
+            Ask again about {settings.holidayNeverAsk.length === 1 ? '1 theme' : `${settings.holidayNeverAsk.length} themes`} you said no to
+          </button>
+        )}
+        {current?.holiday && settings.themeBeforeHoliday && settings.holidayRevertAfter && (
+          <span className="text-xs text-stone-500">
+            Switches back to {themes.find((t) => t.id === settings.themeBeforeHoliday)?.name || settings.themeBeforeHoliday} after{' '}
+            {shortDate(settings.holidayRevertAfter)}.
+          </span>
+        )}
+      </div>
       <p className="text-xs text-stone-500">
         Make your own: copy a theme folder into <code className="font-mono">data/themes/</code>, rename it, and change its colors
         (see THEMES.md). Tap Refresh to see it here.

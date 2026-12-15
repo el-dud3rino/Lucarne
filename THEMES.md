@@ -10,9 +10,11 @@ Lucarne ships with these:
 | **Classic** | The original look. Nothing overridden. |
 | **Night** | A full dark theme, made by remapping the color palette. |
 | **Sage** | A light theme: new page and card colors, and sky-blue accents swapped for teal. |
-| **Christmas** | Decorations: twinkling lights along the top bar, a wreath, holly on the cards, falling snowflakes. |
-| **Thanksgiving** | Decorations: a garland of leaves, a cornucopia, an acorn on the cards, leaves drifting down. |
 | **Elven Forest** | A dark storybook theme: forest green and gold, serif headings, vines, filigree, fireflies. |
+| **Easter** | Holiday theme: a garland of painted eggs, a nest on the cards, petals drifting down. |
+| **4th of July** | Holiday theme: red, white and blue pennants, stars on the cards, star confetti. |
+| **Thanksgiving** | Holiday theme: a garland of autumn leaves, acorns on the cards, leaves drifting down. |
+| **Christmas** | Holiday theme: twinkling lights along the top bar, holly on the cards, falling snowflakes. |
 
 The decorated themes are good starting points for your own: copy one, swap its pictures.
 
@@ -101,7 +103,7 @@ never block a tap. List them in `theme.json`:
 ```json
 "decorations": [
   { "image": "images/lights.svg", "region": "header", "place": "bottom", "size": 44, "repeat": true, "shiftY": 38, "onPhone": true },
-  { "image": "images/wreath.svg", "place": "bottom-right", "size": 170, "shiftX": 12, "shiftY": 18, "animation": "sway" }
+  { "image": "images/star.svg", "place": "top-right", "size": 120, "shiftX": 20, "shiftY": -20, "animation": "sway" }
 ]
 ```
 
@@ -133,10 +135,29 @@ Something falling or drifting across the whole screen goes in `particles`:
 of them). `count` is 1-60 (keep it modest on slow wall computers), `size` the largest size in
 pixels, `color` the dot color for snow and fireflies, and `onPhone` as above.
 
-Add `"picture": "images/wreath.svg"` to `preview` to show one of your pictures in the picker.
+Add `"picture": "images/holly.svg"` to `preview` to show one of your pictures in the picker.
 
 In **Settings → Theme**, the household can set decorations to **On**, **No motion** (pictures
 stay, nothing moves or falls) or **Off**. A device set to reduce motion always gets No motion.
+
+### Holiday themes
+
+Give a theme a `holiday` and it becomes a holiday theme:
+
+```json
+"holiday": { "name": "Thanksgiving", "date": { "month": 11, "weekday": 4, "nth": 4 } }
+```
+
+- `date` is `"MM-DD"` (the same day every year, like `"12-25"` or `"10-31"`), `"easter"`, or
+  `{ "month", "weekday", "nth" }` for days like the 4th Thursday of November (weekday 0 is
+  Sunday; `"nth": -1` means the last one, as for Memorial Day).
+- `offerDaysBefore` (default 21): from then on, Home asks whether to switch, with **Switch**,
+  **Not this year** and **Don't ask again**. Settings → Theme can turn these offers off, or undo
+  "Don't ask again".
+- `keepDaysAfter` (default 0): how long the theme stays after the holiday. The day after that,
+  Lucarne switches back to the everyday theme it had before. That happens whether the holiday
+  theme was switched on from the offer or picked in Settings; choosing an everyday theme
+  yourself cancels it.
 
 ### Styling more than colors
 
