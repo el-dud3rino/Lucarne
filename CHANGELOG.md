@@ -7,7 +7,11 @@ The release workflow stops if the tagged version has no section.
 ## [Unreleased]
 
 ### Added
+- **Weather page.** Tap the weather in the top right corner for today's conditions (feels like, rain chance, wind, humidity, UV, sunrise and sunset), the next 12 hours, and the next 5 days. Back returns to where you were.
 - **Google Keep sync works in Docker.** The image now includes the Python Keep helper. Link an account with `docker compose exec -it lucarne npm run keep:login`.
+
+### Changed
+- Home: today's calendar now takes about a third of the width instead of half, and on the wall the chore columns share the space, so everyone's chores fit without scrolling sideways.
 
 ### Fixed
 - Google Calendar: if you changed who an event is for in Lucarne (for example from Family to Mom), it switched back the next time the event changed in Google (say, a location was added). It now keeps your pick. Reassigning a whole calendar in Settings also leaves events you've tagged individually alone, and events you create in Lucarne keep the people you picked. Choosing the calendar's usual person again hands the event back to the calendar.
