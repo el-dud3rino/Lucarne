@@ -82,8 +82,8 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
 ## Features
 
 **Home: today at a glance**
-- The wall opens on **Home**: today's calendar on the left, with a "now" line, past events faded and what's on right now highlighted, plus the weather and tonight's dinner.
-- On the right, **each person's chores** in their own color (swipe left/right for more people and "up for grabs"), with today's stars and progress bars. Tap to check one off.
+- The wall opens on **Home**: today's calendar in the left third, with a "now" line, past events faded and what's on right now highlighted, plus the weather and tonight's dinner.
+- On the right, **each person's chores** in their own color, plus "up for grabs", with today's stars and progress bars. On the wall everyone fits side by side (it only scrolls with a lot of people); on phones, swipe left and right. Tap to check one off.
 - Below that, **every list** side by side: check items off, or add one right there. A checked item stays visible, crossed out, so a mis-tap is one tap to undo.
 - Phones still open on the calendar; Home is one tap away in the bottom bar.
 
@@ -96,7 +96,7 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
 - Two-way Google Calendar sync for **multiple Google accounts** (for example, yours and your partner's). Changes arrive incrementally every 90 seconds, and an offline queue holds edits made while the internet is down.
 - Each calendar can belong to **one or more people**. A "Twins" calendar, for example, shows on both twins' columns and filters.
 - **Birthdays 🎂 and holidays 🎉** get their own colors, with a **Filter** menu to show or hide them (and dinner and weather on the calendar). Google's holiday and birthday calendars are recognized automatically, and a birthday that appears in two calendars shows once.
-- **10-day weather** on each day, plus tonight's dinner on the calendar. Set the location by typing "City, State" in Settings, and Lucarne looks up its coordinates.
+- **10-day weather** on each day, plus tonight's dinner on the calendar. Tap the weather in the top right corner for a **Weather page**: today's conditions (feels like, rain chance, wind, humidity, UV, sunrise and sunset), the next 12 hours, and the next 5 days. Set the location by typing "City, State" in Settings, and Lucarne looks up its coordinates.
 - Recurring events, and color-coded family members with tap-to-filter.
 - **Colors for shared events:** an event for several people is split into diagonal bands, one per person in their color, and a Family event shows everyone's, so you can tell at a glance who it's for.
 - **Calendar links (read-only):** subscribe to any `.ics` / `webcal://` link, such as a school district calendar, TeamSnap or GameChanger schedule, or a family member's iCloud or Outlook calendar. Assign it to people, and it refreshes every 30 minutes.

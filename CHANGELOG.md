@@ -7,7 +7,11 @@ The release workflow stops if the tagged version has no section.
 ## [Unreleased]
 
 ### Added
+- **Weather page.** Tap the weather in the top right corner for today's conditions (feels like, rain chance, wind, humidity, UV, sunrise and sunset), the next 12 hours, and the next 5 days. Back returns to where you were.
 - **Google Keep sync works in Docker.** The image now includes the Python Keep helper. Link an account with `docker compose exec -it lucarne npm run keep:login`.
+
+### Changed
+- Home: today's calendar now takes about a third of the width instead of half, and on the wall the chore columns share the space, so everyone's chores fit without scrolling sideways.
 
 ### Fixed
 - Magic Import on phones opened only the camera. It now lets you take a photo or pick one from your library (screenshots and older photos too) ([#6](https://github.com/el-dud3rino/Lucarne/issues/6)).
