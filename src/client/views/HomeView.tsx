@@ -30,8 +30,8 @@ interface HomeViewProps {
 }
 
 /**
- * "Today at a glance": today's calendar on the left; on the right, chores per person
- * (columns scroll left/right) above the family's lists. Everything is tappable in place.
+ * "Today at a glance": today's calendar on the left (about a third of the width); on the right,
+ * chores per person (columns share the width, scrolling only when there are too many) above the family's lists. Everything is tappable in place.
  */
 export const HomeView: React.FC<HomeViewProps> = ({ members, settings, onOpenTab }) => {
   // Re-render each minute so "now" and the date roll over at midnight on a wall that never reloads.
@@ -39,7 +39,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ members, settings, onOpenTab
   const dateStr = toDateStr(new Date(now));
 
   return (
-    <div className="h-full overflow-y-auto md:overflow-hidden flex flex-col md:grid md:grid-cols-2 gap-3.5 md:gap-5" data-testid="home-view">
+    <div className="h-full overflow-y-auto md:overflow-hidden flex flex-col md:grid md:grid-cols-[minmax(320px,1fr)_minmax(0,2fr)] gap-3.5 md:gap-5" data-testid="home-view">
       <TodayColumn members={members} settings={settings} now={now} dateStr={dateStr} onOpenTab={onOpenTab} />
       <div className="flex flex-col gap-3.5 md:gap-5 max-md:shrink-0 md:min-h-0 md:grid md:grid-rows-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <ChoresStrip members={members} dateStr={dateStr} onOpenTab={onOpenTab} />
@@ -385,7 +385,7 @@ const ChoresStrip: React.FC<{ members: FamilyMember[]; dateStr: string; onOpenTa
     const left = list.filter((c) => !doneBy.has(c.id)).length;
     const pct = list.length ? Math.round(((list.length - left) / list.length) * 100) : 0;
     return (
-      <div key={key} className="w-[250px] md:w-[264px] shrink-0 snap-start rounded-2xl flex flex-col md:min-h-0 overflow-hidden" style={{ backgroundColor: tint }}>
+      <div key={key} className="w-[250px] shrink-0 md:w-auto md:flex-1 md:basis-0 md:min-w-[176px] md:max-w-[264px] snap-start rounded-2xl flex flex-col md:min-h-0 overflow-hidden" style={{ backgroundColor: tint }}>
         <div className="px-3 pt-3 pb-2 shrink-0">
           {header}
           <div className="mt-2 h-1.5 rounded-full bg-white/80 overflow-hidden">
