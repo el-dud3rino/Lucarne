@@ -519,6 +519,44 @@ export const migrations: Migration[] = [
       `);
     },
   },
+  {
+    version: 13,
+    name: '013_event_members_custom',
+    up: (d: DatabaseSync) => {
+      // 1 = the people on a synced event were chosen in Lucarne (differ from its calendar's
+      // default), so Google sync and calendar re-mapping must leave them alone.
+      const cols = d.prepare('PRAGMA table_info(events)').all() as Array<{ name: string }>;
+      if (!cols.some((c) => c.name === 'members_custom')) {
+        d.exec('ALTER TABLE events ADD COLUMN members_custom INTEGER NOT NULL DEFAULT 0');
+      }
+      // Backfill: re-mapping a calendar always rewrote all its events, so a synced event whose
+      // people differ from its calendar's default was changed by hand in Lucarne.
+      const parse = (json: unknown): string[] => {
+        try {
+          const v = JSON.parse(String(json || '[]'));
+          return Array.isArray(v) ? v.map(String) : [];
+        } catch {
+          return [];
+        }
+      };
+      const sources = d.prepare('SELECT id, member_id, member_ids_json FROM calendar_sources').all() as Array<{
+        id: string;
+        member_id: string | null;
+        member_ids_json: string | null;
+      }>;
+      const evs = d.prepare('SELECT id, member_ids_json FROM events WHERE calendar_source_id = ?');
+      const mark = d.prepare('UPDATE events SET members_custom = 1 WHERE id = ?');
+      for (const src of sources) {
+        const listed = parse(src.member_ids_json);
+        const def = new Set(listed.length > 0 ? listed : src.member_id ? [src.member_id] : []);
+        for (const ev of evs.all(src.id) as Array<{ id: string; member_ids_json: string }>) {
+          const mine = new Set(parse(ev.member_ids_json));
+          const same = mine.size === def.size && [...mine].every((m) => def.has(m));
+          if (!same) mark.run(ev.id);
+        }
+      }
+    },
+  },
 ];
 
 export function initSchema(): void {

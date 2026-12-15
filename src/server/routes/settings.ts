@@ -323,9 +323,10 @@ settingsRouter.put('/google/sources/:id', async (c) => {
     for (const ev of evs) setCat.run(categoryForEvent(category, ev.title), ev.id);
   }
 
-  // Re-assign already-synced events from this calendar to the new set of people.
+  // Re-assign already-synced events from this calendar to the new set of people, except events
+  // whose people were picked one by one in Lucarne.
   if (body.memberIds !== undefined) {
-    db.prepare('UPDATE events SET member_ids_json = ? WHERE calendar_source_id = ?').run(
+    db.prepare('UPDATE events SET member_ids_json = ? WHERE calendar_source_id = ? AND members_custom = 0').run(
       JSON.stringify(memberIds),
       id
     );

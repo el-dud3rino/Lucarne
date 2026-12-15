@@ -14,6 +14,7 @@ The release workflow stops if the tagged version has no section.
 - Home: today's calendar now takes about a third of the width instead of half, and on the wall the chore columns share the space, so everyone's chores fit without scrolling sideways.
 
 ### Fixed
+- Google Calendar: if you changed who an event is for in Lucarne (for example from Family to Mom), it switched back the next time the event changed in Google (say, a location was added). It now keeps your pick. Reassigning a whole calendar in Settings also leaves events you've tagged individually alone, and events you create in Lucarne keep the people you picked. Choosing the calendar's usual person again hands the event back to the calendar.
 - Magic Import on phones opened only the camera. It now lets you take a photo or pick one from your library (screenshots and older photos too) ([#6](https://github.com/el-dud3rino/Lucarne/issues/6)).
 - Google Calendar: new and changed events could stop arriving. When Google split its answer into pages, Lucarne read only the first page, then kept asking for the same page. It now reads every page.
 - Calendar sync no longer rewrites events that haven't changed, so screens only reload when something really changed. Holiday calendars, which Google sends in full every time, are now checked twice a day instead of every 90 seconds. **Sync Now** still checks them right away.
