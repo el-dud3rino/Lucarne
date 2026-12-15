@@ -425,6 +425,20 @@ export interface CalendarSyncSummary {
   failed: Array<{ calendar: string; account: string; message: string }>;
 }
 
+interface GoogleSyncEvent {
+  id: string;
+  status: string;
+  summary?: string;
+  eventType?: string;
+  description?: string;
+  location?: string;
+  start?: { dateTime?: string; date?: string };
+  end?: { dateTime?: string; date?: string };
+}
+
+/** Safety cap on pages per calendar per sync (500 events a page). */
+const MAX_SYNC_PAGES = 40;
+
 export async function syncAllEnabledCalendars(force = false): Promise<CalendarSyncSummary> {
   await flushOutboxMutations(force);
 
@@ -453,49 +467,49 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
   for (const src of sources) {
     try {
       const token = await getValidAccessToken(src.google_account_id);
-      const params = new URLSearchParams({ singleEvents: 'true', maxResults: '500' });
-      if (src.sync_token) {
-        params.set('syncToken', src.sync_token);
-      } else {
-        const minDate = new Date();
-        minDate.setDate(minDate.getDate() - 45);
-        params.set('timeMin', minDate.toISOString());
-      }
-
       const encodedCal = encodeURIComponent(src.external_calendar_id);
-      let res = await fetch(
-        `${getGoogleApiBaseUrl()}/calendar/v3/calendars/${encodedCal}/events?${params.toString()}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
 
-      // 410 Gone means syncToken expired -> clear token & full resync
-      if (res.status === 410) {
-        db.prepare('UPDATE calendar_sources SET sync_token = NULL WHERE id = ?').run(src.id);
-        params.delete('syncToken');
-        const minDate = new Date();
-        minDate.setDate(minDate.getDate() - 45);
-        params.set('timeMin', minDate.toISOString());
-        res = await fetch(
-          `${getGoogleApiBaseUrl()}/calendar/v3/calendars/${encodedCal}/events?${params.toString()}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-      }
-
-      if (!res.ok) throw await googleApiError('Google Calendar API', res);
-
-      const data = (await res.json()) as {
-        nextSyncToken?: string;
-        items?: Array<{
-          id: string;
-          status: string;
-          summary?: string;
-          eventType?: string;
-          description?: string;
-          location?: string;
-          start?: { dateTime?: string; date?: string };
-          end?: { dateTime?: string; date?: string };
-        }>;
+      // Google pages its answer: only the LAST page has nextSyncToken. Read every page,
+      // or later changes are never seen and the old token is reused forever.
+      const fetchAllPages = async (syncToken: string | null) => {
+        const items: GoogleSyncEvent[] = [];
+        let pageToken: string | undefined;
+        for (let page = 0; page < MAX_SYNC_PAGES; page++) {
+          const params = new URLSearchParams({ singleEvents: 'true', maxResults: '500' });
+          if (syncToken) {
+            params.set('syncToken', syncToken);
+          } else {
+            const minDate = new Date();
+            minDate.setDate(minDate.getDate() - 45);
+            params.set('timeMin', minDate.toISOString());
+          }
+          if (pageToken) params.set('pageToken', pageToken);
+          const res = await fetch(
+            `${getGoogleApiBaseUrl()}/calendar/v3/calendars/${encodedCal}/events?${params.toString()}`,
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          // 410 Gone means syncToken expired -> caller does a full resync
+          if (res.status === 410 && syncToken) return { gone: true as const };
+          if (!res.ok) throw await googleApiError('Google Calendar API', res);
+          const body = (await res.json()) as {
+            nextPageToken?: string;
+            nextSyncToken?: string;
+            items?: GoogleSyncEvent[];
+          };
+          items.push(...(body.items || []));
+          if (!body.nextPageToken) return { gone: false as const, items, nextSyncToken: body.nextSyncToken };
+          pageToken = body.nextPageToken;
+        }
+        throw new Error(`Google Calendar returned more than ${MAX_SYNC_PAGES} pages; sync stopped`);
       };
+
+      let result = await fetchAllPages(src.sync_token);
+      if (result.gone) {
+        db.prepare('UPDATE calendar_sources SET sync_token = NULL WHERE id = ?').run(src.id);
+        result = await fetchAllPages(null);
+      }
+      if (result.gone) throw new Error('Google Calendar sync token expired twice');
+      const data = { items: result.items, nextSyncToken: result.nextSyncToken };
 
       const nowIso = new Date().toISOString();
       runTransaction(() => {

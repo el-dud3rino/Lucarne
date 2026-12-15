@@ -60,6 +60,8 @@ export class MockGoogleServer {
   public syncTokenExpired = false;
   public currentSyncToken = 'token_initial_100';
   public nextSyncToken = 'token_next_200';
+  /** When set, event lists are paged like Google: nextSyncToken only on the last page. */
+  public eventsPageSize: number | null = null;
 
   public recordedRequests: RecordedRequest[] = [];
   public userProfiles: Map<string, { email: string; name: string; picture: string }> = new Map();
@@ -79,6 +81,7 @@ export class MockGoogleServer {
     this.syncTokenExpired = false;
     this.currentSyncToken = 'token_initial_100';
     this.nextSyncToken = 'token_next_200';
+    this.eventsPageSize = null;
     this.recordedRequests = [];
     this.userProfiles.clear();
     this.calendars = [
@@ -259,6 +262,19 @@ export class MockGoogleServer {
         }
 
         res.writeHead(200, { 'Content-Type': 'application/json' });
+        if (this.eventsPageSize) {
+          const offset = Number(parsedUrl.searchParams.get('pageToken') || 0) || 0;
+          const end = offset + this.eventsPageSize;
+          const last = end >= calEvents.length;
+          res.end(
+            JSON.stringify({
+              kind: 'calendar#events',
+              items: calEvents.slice(offset, end),
+              ...(last ? { nextSyncToken: this.nextSyncToken } : { nextPageToken: String(end) }),
+            })
+          );
+          return;
+        }
         res.end(
           JSON.stringify({
             kind: 'calendar#events',

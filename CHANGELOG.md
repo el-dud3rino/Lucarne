@@ -6,6 +6,9 @@ The release workflow stops if the tagged version has no section.
 
 ## [Unreleased]
 
+### Fixed
+- Google Calendar: new and changed events could stop arriving. When Google split its answer into pages, Lucarne read only the first page, then kept asking for the same page. It now reads every page.
+
 ## [0.2.1] - 2026-11-16
 
 **Phone polish.** Readable photo-frame brief, one people picker on Chores, a Meals toolbar that fits, and docs brought up to date.
