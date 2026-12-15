@@ -88,3 +88,15 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-page-left, .animate-page-right { animation: none; }
 }
+
+/* Theme decorations (components/ThemeDecorations.tsx) */
+@keyframes lucarne-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes lucarne-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes lucarne-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes lucarne-fall { from { transform: translate3d(0, -8vh, 0); } to { transform: translate3d(0, 108vh, 0); } }
+@keyframes lucarne-drift { from { transform: translateX(-22px) rotate(-25deg); } to { transform: translateX(22px) rotate(25deg); } }
+@keyframes lucarne-wander { 0% { transform: translate(0, 0); } 50% { transform: translate(34px, -26px); } 100% { transform: translate(-18px, 30px); } }
+@keyframes lucarne-glow { 0%, 100% { opacity: 0.1; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .lucarne-decor * { animation: none !important; }
+}

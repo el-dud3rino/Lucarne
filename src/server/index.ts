@@ -22,6 +22,7 @@ import { keepRouter } from './routes/keep.js';
 import { startKeepSyncLoop } from './services/keepSync.js';
 import { syncGoogleTasks } from './services/googleTasks.js';
 import { themeFilesRouter, themesRouter } from './routes/themes.js';
+import { revertHolidayThemeIfOver } from './services/holidayThemes.js';
 import { startSharedAlbumLoop } from './services/sharedAlbums.js';
 import { startIcsFeedLoop } from './services/icsFeeds.js';
 import { countdownsRouter } from './routes/countdowns.js';
@@ -197,6 +198,22 @@ if (fs.existsSync(clientDist)) {
 setInterval(() => {
   syncAllEnabledCalendars().catch(() => {});
 }, 90_000).unref();
+
+// Holiday themes: switch back to the everyday theme the day after the holiday
+setInterval(() => {
+  try {
+    revertHolidayThemeIfOver();
+  } catch {
+    // try again next hour
+  }
+}, 60 * 60 * 1000).unref();
+setTimeout(() => {
+  try {
+    revertHolidayThemeIfOver();
+  } catch {
+    // ignore
+  }
+}, 5_000).unref();
 
 // Google Tasks into the To-Do list (no-op until turned on for an account in Settings)
 setInterval(() => {

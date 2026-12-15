@@ -1,7 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DATA_DIR } from '../db/connection.js';
-import { cssProblems, THEME_ASSET_TYPES, THEME_ID_RE, validateManifest, type ThemeManifest } from '../../shared/themeValidation.js';
+import {
+  cssProblems,
+  manifestImages,
+  svgProblems,
+  THEME_ASSET_TYPES,
+  THEME_ID_RE,
+  validateManifest,
+  type ThemeManifest,
+} from '../../shared/themeValidation.js';
+import { localToday, upcomingHoliday } from '../../shared/holidays.js';
 
 /** Themes shipped with Lucarne (repo/image `themes/`) and ones the household adds (`data/themes/`). */
 export const BUILT_IN_THEMES_DIR = path.resolve(process.env.LUCARNE_THEMES_DIR || './themes');
@@ -32,7 +41,33 @@ function readTheme(dir: string, id: string, builtIn: boolean): ThemeInfo {
     return { ...manifest, builtIn, error: 'theme.css is missing' };
   }
   const problems = cssProblems(css);
+  for (const img of manifestImages(manifest)) {
+    if (!fs.existsSync(path.join(dir, ...img.split('/')))) problems.push(`${img} is missing`);
+  }
+  for (const svg of svgFiles(dir)) {
+    const bad = svgProblems(fs.readFileSync(path.join(dir, svg), 'utf8'));
+    if (bad.length) problems.push(`${svg}: ${bad.join(', ')}`);
+  }
   return problems.length ? { ...manifest, builtIn, error: problems.join(' · ') } : { ...manifest, builtIn };
+}
+
+/** SVG files in a theme folder (a few levels deep), relative with forward slashes. */
+function svgFiles(dir: string, prefix = '', depth = 0): string[] {
+  if (depth > 3) return [];
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(path.join(dir, prefix), { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const out: string[] = [];
+  for (const e of entries) {
+    if (e.name.startsWith('.')) continue;
+    const rel = prefix ? `${prefix}/${e.name}` : e.name;
+    if (e.isDirectory()) out.push(...svgFiles(dir, rel, depth + 1));
+    else if (e.name.toLowerCase().endsWith('.svg')) out.push(rel);
+  }
+  return out.slice(0, 300);
 }
 
 function folders(dir: string): string[] {
@@ -56,8 +91,10 @@ export function listThemes(): ThemeInfo[] {
       ? { id, name: id, builtIn: false, error: `"${id}" is the name of a built-in theme; rename the folder and its id` }
       : readTheme(path.join(USER_THEMES_DIR, id), id, false)
   );
-  // Classic first, then the other built-ins, then the household's own.
-  builtIn.sort((a, b) => (a.id === DEFAULT_THEME_ID ? -1 : b.id === DEFAULT_THEME_ID ? 1 : a.id.localeCompare(b.id)));
+  // Classic, then everyday themes A-Z, then holiday themes in the order they come up.
+  const today = localToday();
+  const rank = (t: ThemeInfo) => (t.id === DEFAULT_THEME_ID ? '0' : t.holiday && !t.error ? `2${upcomingHoliday(t.holiday, today).date}` : `1${t.id}`);
+  builtIn.sort((a, b) => rank(a).localeCompare(rank(b)));
   return [...builtIn, ...user];
 }
 
@@ -80,6 +117,8 @@ export function themeFilePath(id: string, file: string): { filePath: string; typ
   if (!type) return null;
   try {
     if (!fs.statSync(filePath).isFile()) return null;
+    // Checked again here, so a file changed after the list was read is still never served unsafe.
+    if (ext === '.svg' && svgProblems(fs.readFileSync(filePath, 'utf8')).length) return null;
   } catch {
     return null;
   }

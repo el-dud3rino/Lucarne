@@ -1,0 +1,15 @@
+{
+  "id": "christmas",
+  "name": "Christmas",
+  "author": "Lucarne",
+  "description": "Warm paper, a string of twinkling lights, holly on the cards and gentle snow.",
+  "mode": "light",
+  "preview": {"canvas": "#f7f2ea", "surface": "#fffdf8", "ink": "#1e293b", "accent": "#dc2626", "picture": "images/holly.svg"},
+  "decorations": [
+    {"image": "images/lights-glow-a.svg", "region": "header", "place": "bottom", "size": 44, "repeat": true, "shiftY": 38, "animation": "twinkle"},
+    {"image": "images/lights-glow-b.svg", "region": "header", "place": "bottom", "size": 44, "repeat": true, "shiftY": 38, "animation": "twinkle", "delay": 1.2},
+    {"image": "images/lights.svg", "region": "header", "place": "bottom", "size": 44, "repeat": true, "shiftY": 38, "onPhone": true}
+  ],
+  "particles": {"kind": "falling", "images": ["images/snowflake-1.svg", "images/snowflake-2.svg"], "count": 26, "size": 18},
+  "holiday": {"name": "Christmas", "date": "12-25"}
+}

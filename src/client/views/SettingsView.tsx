@@ -473,7 +473,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* 0. Theme (full width) */}
         <div className="lg:col-span-2">
-          <ThemeSection themeId={settings?.themeId || 'classic'} />
+          {settings && <ThemeSection settings={settings} />}
         </div>
 
         {/* 1. Appliance & Kiosk Display Settings */}

@@ -10,8 +10,6 @@
   --color-inverse-hover: oklch(55.4% 0.046 257.417);
   --color-scrim: oklch(0% 0 0);
   --color-backdrop: oklch(0% 0 0);
-
-  /* People's colors: a hint of each pastel over the dark cards, and light text */
   --person-bg-strength: 28%;
   --person-ink-strength: 38%;
 

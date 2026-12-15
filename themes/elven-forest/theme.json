@@ -1,0 +1,14 @@
+{
+  "id": "elven-forest",
+  "name": "Elven Forest",
+  "author": "Lucarne",
+  "description": "Deep forest green and old gold, vines in the corners, filigree trim and drifting fireflies.",
+  "mode": "dark",
+  "preview": { "canvas": "#0f2219", "surface": "#16302a", "ink": "#ecfdf5", "accent": "#b8912f", "picture": "images/vine-corner.svg" },
+  "decorations": [
+    { "image": "images/filigree.svg", "region": "header", "place": "bottom", "size": 16, "repeat": true, "shiftY": 8, "onPhone": true },
+    { "image": "images/vine-corner.svg", "region": "main", "place": "top-right", "size": 210, "flip": "x", "shiftX": 8, "shiftY": -10, "opacity": 0.9 },
+    { "image": "images/vine-corner.svg", "region": "screen", "place": "bottom-left", "size": 230, "flip": "y", "shiftX": -4, "shiftY": 4, "opacity": 0.9 }
+  ],
+  "particles": { "kind": "fireflies", "count": 22, "size": 4, "color": "#fde68a" }
+}

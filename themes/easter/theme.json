@@ -1,0 +1,13 @@
+{
+  "id": "easter",
+  "name": "Easter",
+  "author": "Lucarne",
+  "description": "Spring pastels, a garland of painted eggs, a nest on the cards and petals drifting down.",
+  "mode": "light",
+  "preview": {"canvas": "#f8f5fb", "surface": "#fffeff", "ink": "#1e293b", "accent": "#7c3aed", "picture": "images/nest.svg"},
+  "decorations": [
+    {"image": "images/egg-garland.svg", "region": "header", "place": "bottom", "size": 46, "repeat": true, "shiftY": 36, "onPhone": true}
+  ],
+  "particles": {"kind": "falling", "images": ["images/petal-1.svg", "images/petal-2.svg", "images/petal-3.svg"], "count": 16, "size": 18},
+  "holiday": {"name": "Easter", "date": "easter"}
+}

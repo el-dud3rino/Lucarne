@@ -7,6 +7,9 @@ The release workflow stops if the tagged version has no section.
 ## [Unreleased]
 
 ### Added
+
+- **Decorated themes:** Elven Forest, plus holiday themes for Easter, the 4th of July, Thanksgiving and Christmas. A theme can now hang pictures over the screen (lights or a garland along the top bar, vines, holly on the cards) and add falling snow, drifting leaves or fireflies. Decorations never block a tap, sit under dialogs and the photo frame, and can be set to On, No motion or Off in Settings → Theme. Themes may use SVG pictures (checked for scripts). See THEMES.md → Decorations.
+- **Holiday themes:** three weeks before a holiday, Home offers to switch to its theme (Switch, Not this year, Don't ask again), and the day after the holiday Lucarne switches back to your everyday theme. Offers can be turned off in Settings → Theme. Theme authors set the date in theme.json (a fixed day, Easter, or a day like the 4th Thursday of November).
 - Themes: pick **Classic**, **Night** (dark) or **Sage** in Settings → Theme, and every screen switches at once. Add your own in `data/themes/`: a theme is CSS colors (plus optional fonts and pictures from its own folder), checked by Lucarne so it can't load anything from the internet. See THEMES.md, and `npm run theme:check`.
 - Google Tasks: turn it on per Google account in Settings, and open tasks come into a To-Do list, tagged with whose they are (the account owner, such as Dad) and showing due dates. Only tasks due within the next 1, 2 or 4 weeks (4 by default, or any time) show; overdue and undated tasks always do. Checking off, un-checking, renaming or deleting one on the wall does the same in Google. Accounts linked earlier need to be linked once more to allow Tasks, and the Google Tasks API must be enabled in your Google Cloud project.
 - To-do items show their due date and whose they are, on the Lists page and on Home.

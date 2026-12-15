@@ -147,8 +147,10 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
 - **Today's brief** on the frame: when to leave, what's left today, dinner, who still has chores, countdowns, and a clothing hint from the forecast ("☔ Rain likely: grab rain jackets"). It can be turned off in Settings.
 
 **Themes**
-- Pick a look in **Settings → Theme**: **Classic**, **Night** (dark) or **Sage**. It applies to every screen at once.
-- Make your own by copying a theme folder into `data/themes/`. A theme is a small CSS file of colors, with optional fonts and pictures. See [THEMES.md](THEMES.md); `npm run theme:check` tests one before you use it.
+- Pick a look in **Settings → Theme**: **Classic**, **Night** (dark), **Sage**, **Elven Forest** (forest green and gold, vines, fireflies), or a holiday theme: **Easter**, **4th of July**, **Thanksgiving** or **Christmas**, each with its own garland, card ornaments and something drifting down. It applies to every screen at once.
+- Three weeks before a holiday, Home offers to switch to its theme, and Lucarne switches back to your everyday theme the day after.
+- Decorations hang over the screen without ever blocking a tap, and can be turned to *No motion* or *Off*.
+- Make your own by copying a theme folder into `data/themes/`. A theme is a small CSS file of colors, with optional fonts, pictures and decorations. See [THEMES.md](THEMES.md); `npm run theme:check` tests one before you use it.
 
 **Built for a wall**
 - Built-in on-screen keyboard that appears when you tap a text box and closes when you submit, plus large touch targets, no loading spinners, and a tap-to-pick emoji picker.

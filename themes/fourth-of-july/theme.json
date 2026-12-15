@@ -1,0 +1,13 @@
+{
+  "id": "fourth-of-july",
+  "name": "4th of July",
+  "author": "Lucarne",
+  "description": "Red, white and blue: pennants along the top, stars on the cards and star confetti.",
+  "mode": "light",
+  "preview": {"canvas": "#f4f6fb", "surface": "#ffffff", "ink": "#1e293b", "accent": "#2563eb", "picture": "images/stars.svg"},
+  "decorations": [
+    {"image": "images/pennants.svg", "region": "header", "place": "bottom", "size": 44, "repeat": true, "shiftY": 34, "onPhone": true}
+  ],
+  "particles": {"kind": "falling", "images": ["images/confetti-1.svg", "images/confetti-2.svg", "images/confetti-3.svg"], "count": 16, "size": 16},
+  "holiday": {"name": "4th of July", "date": "07-04"}
+}

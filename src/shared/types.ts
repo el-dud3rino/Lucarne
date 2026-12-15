@@ -450,6 +450,15 @@ export interface AppSettings {
   homeAddress?: string;
   /** Theme folder id (themes/<id> or data/themes/<id>); "classic" is the built-in look. */
   themeId: string;
+  /** Theme decorations: everything, pictures without motion, or none. */
+  themeDecorations: 'all' | 'still' | 'off';
+  /** Offer holiday themes on Home ahead of each holiday. */
+  holidayOffers: boolean;
+  /** Holiday themes the household said not to offer again. */
+  holidayNeverAsk: string[];
+  /** While a holiday theme is on: the everyday theme to go back to, and the last holiday day. */
+  themeBeforeHoliday: string | null;
+  holidayRevertAfter: string | null;
   lastBackupAt: string | null;
 }
 
