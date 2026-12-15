@@ -206,7 +206,7 @@ Open **http://localhost:3001**. Your data is kept in the `lucarne-data` Docker v
 - **Back up off the device:** `docker compose cp lucarne:/app/data/backups ./backups` (Lucarne still takes its own daily backups inside the volume)
 - **Set `TZ`** to your time zone. Without it the container runs on UTC, and "today", chores and reminders will be off by hours.
 - **Linking Google accounts:** do it from a browser on the same computer as the container (http://localhost:3001), the same as without Docker. See [the note below](#google-calendar--photos-setup).
-- **Not supported in Docker yet:** the optional Google Keep sync, which needs a Python helper.
+- **Google Keep sync:** the image already includes the Python helper, so there's no `keep:setup` step. Link your account with `docker compose exec -it lucarne npm run keep:login` (see [Google Keep](#google-keep-voice-shopping-list--chore-lists-unofficial)). The token is saved in the data volume.
 
 The wall display itself (Chromium in kiosk mode) runs outside Docker. Follow steps 4–5 of the [Raspberry Pi guide](#installing-on-a-raspberry-pi-wall-display) and point it at http://localhost:3001.
 
@@ -320,6 +320,8 @@ Google Home and Gemini can only add voice items to **Google Keep**, and the offi
 npm run keep:setup   # creates keep-bridge/.venv and installs gkeepapi
 npm run keep:login   # run in your own terminal; it asks for a secret token
 ```
+
+In Docker, skip `keep:setup` (the image already includes the helper) and run `docker compose exec -it lucarne npm run keep:login` instead.
 
 `keep:login` needs a one-time `oauth_token`:
 1. In a desktop browser, open https://accounts.google.com/EmbeddedSetup, sign in with the account that owns your Keep lists, and click **I agree**. The page may keep loading; that's fine.

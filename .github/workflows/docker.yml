@@ -39,6 +39,11 @@ jobs:
           [ "$tz" = "America/Chicago" ]
           docker exec lucarne test -f /app/data/lucarne.db
           docker exec lucarne touch /app/data/write-test
+          # Keep bridge: Python deps load, and with no account linked it answers with a clean JSON error
+          docker exec lucarne keep-bridge/.venv/bin/python -c "import gkeepapi, gpsoauth"
+          out=$(echo '{}' | docker exec -i lucarne keep-bridge/.venv/bin/python keep-bridge/keep_bridge.py notes || true)
+          echo "Keep bridge: $out"
+          echo "$out" | grep -q '"error": "not_configured"'
           status=$(docker inspect -f '{{.State.Health.Status}}' lucarne)
           echo "Health: $status"
 
