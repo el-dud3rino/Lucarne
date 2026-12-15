@@ -524,7 +524,7 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-2">
+          <div className="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 auto-rows-max content-start gap-4 pb-2">
             {filteredRecipes.map((rec) => (
               <div
                 key={rec.id}

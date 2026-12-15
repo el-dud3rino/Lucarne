@@ -425,6 +425,27 @@ export interface CalendarSyncSummary {
   failed: Array<{ calendar: string; account: string; message: string }>;
 }
 
+interface GoogleSyncEvent {
+  id: string;
+  status: string;
+  summary?: string;
+  eventType?: string;
+  description?: string;
+  location?: string;
+  start?: { dateTime?: string; date?: string };
+  end?: { dateTime?: string; date?: string };
+}
+
+/** Safety cap on pages per calendar per sync (500 events a page). */
+const MAX_SYNC_PAGES = 40;
+
+/** How often holiday calendars are checked by the background sync. */
+export const HOLIDAY_SYNC_INTERVAL_MS = 12 * 60 * 60 * 1000;
+
+function isHolidayCalendar(src: { external_calendar_id: string; name: string; category: string | null }): boolean {
+  return src.category === 'holiday' || categoryForCalendar(src.external_calendar_id, src.name) === 'holiday';
+}
+
 export async function syncAllEnabledCalendars(force = false): Promise<CalendarSyncSummary> {
   await flushOutboxMutations(force);
 
@@ -444,6 +465,7 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
     member_ids_json: string | null;
     category: string | null;
     sync_token: string | null;
+    last_synced_at: string | null;
   }>;
 
   const summary: CalendarSyncSummary = { synced: 0, failed: [] };
@@ -451,60 +473,79 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
   let anyChanged = false;
 
   for (const src of sources) {
+    // Holiday calendars barely change, and Google's public ones answer every sync with the
+    // whole calendar. Check them a couple of times a day unless asked to sync now.
+    if (!force && isHolidayCalendar(src) && src.last_synced_at) {
+      const age = Date.now() - Date.parse(src.last_synced_at);
+      if (age >= 0 && age < HOLIDAY_SYNC_INTERVAL_MS) continue;
+    }
     try {
       const token = await getValidAccessToken(src.google_account_id);
-      const params = new URLSearchParams({ singleEvents: 'true', maxResults: '500' });
-      if (src.sync_token) {
-        params.set('syncToken', src.sync_token);
-      } else {
-        const minDate = new Date();
-        minDate.setDate(minDate.getDate() - 45);
-        params.set('timeMin', minDate.toISOString());
-      }
-
       const encodedCal = encodeURIComponent(src.external_calendar_id);
-      let res = await fetch(
-        `${getGoogleApiBaseUrl()}/calendar/v3/calendars/${encodedCal}/events?${params.toString()}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
 
-      // 410 Gone means syncToken expired -> clear token & full resync
-      if (res.status === 410) {
-        db.prepare('UPDATE calendar_sources SET sync_token = NULL WHERE id = ?').run(src.id);
-        params.delete('syncToken');
-        const minDate = new Date();
-        minDate.setDate(minDate.getDate() - 45);
-        params.set('timeMin', minDate.toISOString());
-        res = await fetch(
-          `${getGoogleApiBaseUrl()}/calendar/v3/calendars/${encodedCal}/events?${params.toString()}`,
-          { headers: { Authorization: `Bearer ${token}` } }
-        );
-      }
-
-      if (!res.ok) throw await googleApiError('Google Calendar API', res);
-
-      const data = (await res.json()) as {
-        nextSyncToken?: string;
-        items?: Array<{
-          id: string;
-          status: string;
-          summary?: string;
-          eventType?: string;
-          description?: string;
-          location?: string;
-          start?: { dateTime?: string; date?: string };
-          end?: { dateTime?: string; date?: string };
-        }>;
+      // Google pages its answer: only the LAST page has nextSyncToken. Read every page,
+      // or later changes are never seen and the old token is reused forever.
+      const fetchAllPages = async (syncToken: string | null) => {
+        const items: GoogleSyncEvent[] = [];
+        let pageToken: string | undefined;
+        for (let page = 0; page < MAX_SYNC_PAGES; page++) {
+          const params = new URLSearchParams({ singleEvents: 'true', maxResults: '500' });
+          if (syncToken) {
+            params.set('syncToken', syncToken);
+          } else {
+            const minDate = new Date();
+            minDate.setDate(minDate.getDate() - 45);
+            params.set('timeMin', minDate.toISOString());
+          }
+          if (pageToken) params.set('pageToken', pageToken);
+          const res = await fetch(
+            `${getGoogleApiBaseUrl()}/calendar/v3/calendars/${encodedCal}/events?${params.toString()}`,
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          // 410 Gone means syncToken expired -> caller does a full resync
+          if (res.status === 410 && syncToken) return { gone: true as const };
+          if (!res.ok) throw await googleApiError('Google Calendar API', res);
+          const body = (await res.json()) as {
+            nextPageToken?: string;
+            nextSyncToken?: string;
+            items?: GoogleSyncEvent[];
+          };
+          items.push(...(body.items || []));
+          if (!body.nextPageToken) return { gone: false as const, items, nextSyncToken: body.nextSyncToken };
+          pageToken = body.nextPageToken;
+        }
+        throw new Error(`Google Calendar returned more than ${MAX_SYNC_PAGES} pages; sync stopped`);
       };
+
+      let result = await fetchAllPages(src.sync_token);
+      if (result.gone) {
+        db.prepare('UPDATE calendar_sources SET sync_token = NULL WHERE id = ?').run(src.id);
+        result = await fetchAllPages(null);
+      }
+      if (result.gone) throw new Error('Google Calendar sync token expired twice');
+      const data = { items: result.items, nextSyncToken: result.nextSyncToken };
 
       const nowIso = new Date().toISOString();
       runTransaction(() => {
         for (const gEv of data.items || []) {
           const existing = db
             .prepare(
-              'SELECT id FROM events WHERE calendar_source_id = ? AND external_event_id = ?'
+              `SELECT id, title, description, location, start_iso, end_iso, all_day, member_ids_json, category
+               FROM events WHERE calendar_source_id = ? AND external_event_id = ?`
             )
-            .get(src.id, gEv.id) as { id: string } | undefined;
+            .get(src.id, gEv.id) as
+            | {
+                id: string;
+                title: string;
+                description: string;
+                location: string;
+                start_iso: string;
+                end_iso: string;
+                all_day: number;
+                member_ids_json: string;
+                category: string | null;
+              }
+            | undefined;
 
           if (gEv.status === 'cancelled') {
             if (existing) {
@@ -529,6 +570,25 @@ export async function syncAllEnabledCalendars(force = false): Promise<CalendarSy
             gEv.summary || '',
             gEv.eventType
           );
+
+          const fields = {
+            title: gEv.summary || '(Untitled)',
+            description: gEv.description || '',
+            location: gEv.location || '',
+            start_iso: startIso,
+            end_iso: endIso,
+            all_day: allDay ? 1 : 0,
+            member_ids_json: JSON.stringify(memberIds),
+            category,
+          };
+          // Google re-sends events that haven't changed (some calendars, such as public holiday
+          // calendars, return everything on every sync). Skip those: no write, no screen refresh.
+          if (
+            existing &&
+            (Object.keys(fields) as Array<keyof typeof fields>).every((k) => existing[k] === fields[k])
+          ) {
+            continue;
+          }
 
           if (existing) {
             db.prepare(
