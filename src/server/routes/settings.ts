@@ -16,7 +16,7 @@ import { getHomeAddress, getMapsApiKey, resetDriveCache, scheduleDriveRefresh } 
 import { categoryForEvent, isEventCategory } from '../../shared/eventCategories.js';
 import { orderAisles } from '../../shared/groceryClassifier.js';
 import type { AppSettings, CalendarSource, FamilyMember, GoogleAccountInfo } from '../../shared/types.js';
-import { ensureTasksList, hasTasksScope, syncGoogleTasks } from '../services/googleTasks.js';
+import { ensureTasksList, hasTasksScope, syncGoogleTasks, TASKS_HORIZON_CHOICES } from '../services/googleTasks.js';
 
 export const settingsRouter = new Hono();
 
@@ -171,7 +171,7 @@ settingsRouter.get('/google/accounts', (c) => {
   const accRows = db
     .prepare(
       `SELECT id, email, display_name, avatar_url, last_synced_at, sync_status, sync_error, granted_scopes,
-              tasks_enabled, tasks_list_id, tasks_member_id, tasks_last_synced_at, tasks_sync_error
+              tasks_enabled, tasks_list_id, tasks_member_id, tasks_horizon_days, tasks_last_synced_at, tasks_sync_error
        FROM google_accounts ORDER BY email ASC`
     )
     .all() as Record<string, unknown>[];
@@ -188,6 +188,7 @@ settingsRouter.get('/google/accounts', (c) => {
     tasksEnabled: Boolean(r.tasks_enabled),
     tasksListId: r.tasks_list_id ? String(r.tasks_list_id) : null,
     tasksMemberId: r.tasks_member_id ? String(r.tasks_member_id) : null,
+    tasksHorizonDays: Number(r.tasks_horizon_days ?? 28),
     tasksLastSyncedAt: r.tasks_last_synced_at ? String(r.tasks_last_synced_at) : null,
     tasksSyncError: r.tasks_sync_error ? String(r.tasks_sync_error) : null,
   }));
@@ -349,7 +350,7 @@ settingsRouter.put('/google/sources/:id', async (c) => {
 // Google Tasks for one account: on/off, which person, which list.
 settingsRouter.put('/google/accounts/:id/tasks', async (c) => {
   const id = c.req.param('id');
-  const body = await c.req.json<{ enabled?: boolean; memberId?: string | null; listId?: string | null }>();
+  const body = await c.req.json<{ enabled?: boolean; memberId?: string | null; listId?: string | null; horizonDays?: number }>();
   const acc = db.prepare('SELECT * FROM google_accounts WHERE id = ?').get(id) as Record<string, unknown> | undefined;
   if (!acc) return c.json({ error: 'Google account not found' }, 404);
 
@@ -371,6 +372,12 @@ settingsRouter.put('/google/accounts/:id/tasks', async (c) => {
       id
     );
   }
+  if (body.horizonDays !== undefined) {
+    if (!(TASKS_HORIZON_CHOICES as readonly number[]).includes(body.horizonDays)) {
+      return c.json({ error: 'Pick 7, 14 or 28 days, or 0 for any time' }, 400);
+    }
+    db.prepare('UPDATE google_accounts SET tasks_horizon_days = ? WHERE id = ?').run(body.horizonDays, id);
+  }
   if (body.enabled !== undefined) {
     if (body.enabled && !hasTasksScope(acc.granted_scopes as string | null)) {
       return c.json({ error: 'Allow Google Tasks for this account first (link it again).' }, 400);
@@ -391,7 +398,7 @@ settingsRouter.put('/google/accounts/:id/tasks', async (c) => {
       db.prepare('DELETE FROM google_task_outbox WHERE account_id = ?').run(id);
     }
   }
-  const summary = body.enabled ? await syncGoogleTasks() : null;
+  const summary = body.enabled || (body.horizonDays !== undefined && acc.tasks_enabled) ? await syncGoogleTasks() : null;
   broadcastInvalidate(['settings', 'lists']);
   return c.json({ ok: true, failed: summary?.failed ?? [] });
 });

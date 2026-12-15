@@ -145,6 +145,35 @@ test('Google Tasks come into the To-Do list, and changes on the wall go back', a
     assert.ok((await items()).some((i) => i.text === 'Buy wrapping paper' && !i.fromGoogleTasks));
     assert.ok(![...mock.tasksByList.values()].flat().some((t) => t.title === 'Buy wrapping paper'));
 
+    // Only tasks due within the window (4 weeks by default) come onto the wall.
+    const inDays = (n: number) => {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T00:00:00.000Z`;
+    };
+    assert.equal(accounts[0].tasksHorizonDays, 28);
+    mock.tasksByList.get('tl_main')!.push(
+      { id: 't_far', title: 'Renew passports', status: 'needsAction', due: inDays(300) },
+      { id: 't_soon', title: 'Return library books', status: 'needsAction', due: inDays(10) },
+      { id: 't_late', title: 'Send thank-you cards', status: 'needsAction', due: inDays(-3) }
+    );
+    await syncGoogleTasks();
+    let texts = (await items()).map((i) => i.text);
+    assert.ok(!texts.includes('Renew passports'), 'due in 300 days waits in Google');
+    assert.ok(texts.includes('Return library books') && texts.includes('Send thank-you cards'), 'soon and overdue show');
+
+    assert.equal((await api('PUT', `/api/settings/google/accounts/${accId}/tasks`, { horizonDays: 0 })).status, 200);
+    assert.ok((await items()).some((i) => i.text === 'Renew passports'), '"Any time" shows everything');
+
+    await api('PUT', `/api/settings/google/accounts/${accId}/tasks`, { horizonDays: 7 });
+    texts = (await items()).map((i) => i.text);
+    assert.ok(!texts.includes('Renew passports') && !texts.includes('Return library books'), 'a shorter window takes them off');
+    assert.ok(texts.includes('Send thank-you cards'), 'overdue still shows');
+    assert.ok(texts.includes('Buy wrapping paper'), 'local to-dos untouched');
+    assert.ok(mock.tasksByList.get('tl_main')!.some((t) => t.id === 't_far'), 'nothing deleted in Google');
+    assert.equal((await api('PUT', `/api/settings/google/accounts/${accId}/tasks`, { horizonDays: 5 })).status, 400);
+    await api('PUT', `/api/settings/google/accounts/${accId}/tasks`, { horizonDays: 28 });
+
     // Another person can be chosen; imported items move with it.
     await api('PUT', `/api/settings/google/accounts/${accId}/tasks`, { memberId: 'mem-mom' });
     mock.tasksByList.get('tl_main')!.push({ id: 't_mom', title: 'Book dentist', status: 'needsAction' });

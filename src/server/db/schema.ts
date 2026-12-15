@@ -610,6 +610,18 @@ export const migrations: Migration[] = [
       `);
     },
   },
+  {
+    version: 16,
+    name: '016_google_tasks_horizon',
+    up: (d: DatabaseSync) => {
+      // Only tasks due within this many days come onto the wall (0 = any time). Overdue tasks
+      // and tasks without a due date always do.
+      const cols = d.prepare('PRAGMA table_info(google_accounts)').all() as Array<{ name: string }>;
+      if (!cols.some((c) => c.name === 'tasks_horizon_days')) {
+        d.exec('ALTER TABLE google_accounts ADD COLUMN tasks_horizon_days INTEGER NOT NULL DEFAULT 28');
+      }
+    },
+  },
 ];
 
 export function initSchema(): void {

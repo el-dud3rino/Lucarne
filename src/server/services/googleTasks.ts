@@ -3,6 +3,8 @@ import { db, runTransaction } from '../db/connection.js';
 import { broadcastInvalidate } from '../sse.js';
 import { getGoogleApiBaseUrl, getValidAccessToken, TASKS_SCOPE } from './google.js';
 import { googleApiError } from './googleErrors.js';
+import { beyondHorizon } from '../../shared/tasksHorizon.js';
+export { beyondHorizon, TASKS_HORIZON_CHOICES } from '../../shared/tasksHorizon.js';
 
 /**
  * Google Tasks -> a Lucarne list.
@@ -38,6 +40,7 @@ interface AccountRow {
   tasks_enabled: number;
   tasks_list_id: string | null;
   tasks_member_id: string | null;
+  tasks_horizon_days: number;
 }
 
 interface LinkRow {
@@ -180,7 +183,7 @@ export function syncGoogleTasks(): Promise<TasksSyncSummary> {
 
 async function doSync(): Promise<TasksSyncSummary> {
   const accounts = db
-    .prepare('SELECT id, email, granted_scopes, tasks_enabled, tasks_list_id, tasks_member_id FROM google_accounts WHERE tasks_enabled = 1')
+    .prepare('SELECT id, email, granted_scopes, tasks_enabled, tasks_list_id, tasks_member_id, tasks_horizon_days FROM google_accounts WHERE tasks_enabled = 1')
     .all() as unknown as AccountRow[];
   const summary: TasksSyncSummary = { synced: 0, failed: [] };
   for (const acc of accounts) {
@@ -295,6 +298,17 @@ async function syncAccount(acc: AccountRow): Promise<boolean> {
       const status = task.status === 'completed' ? 'completed' : 'needsAction';
       const due = dueDateFromGoogle(task.due);
       const link = byTask.get(task.id);
+      // Open tasks due further out than the chosen window wait in Google until they get close.
+      const later = status === 'needsAction' && beyondHorizon(due, acc.tasks_horizon_days);
+
+      if (later) {
+        if (link && !link.dirty) {
+          // Its date moved out (or the window shrank): take it off the wall only.
+          db.prepare('DELETE FROM list_items WHERE id = ?').run(link.item_id);
+          changed = true;
+        }
+        continue;
+      }
 
       if (!link) {
         if (status === 'completed' || !title) continue; // old history and blank tasks stay in Google

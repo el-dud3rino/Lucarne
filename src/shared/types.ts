@@ -28,6 +28,8 @@ export interface GoogleAccountInfo {
   tasksEnabled: boolean;
   tasksListId: string | null;
   tasksMemberId: string | null;
+  /** Only tasks due within this many days show (0 = any time); overdue and undated always show. */
+  tasksHorizonDays: number;
   tasksLastSyncedAt: string | null;
   tasksSyncError: string | null;
 }

@@ -16,10 +16,10 @@ export const GoogleTasksSection: React.FC<{ accounts: GoogleAccountInfo[]; onAll
   const { data: lists = [] } = useQuery({ queryKey: ['lists'], queryFn: () => apiFetch<TaskList[]>('/api/lists') });
 
   const update = useMutation({
-    mutationFn: (v: { id: string; enabled?: boolean; memberId?: string | null; listId?: string }) =>
+    mutationFn: (v: { id: string; enabled?: boolean; memberId?: string | null; listId?: string; horizonDays?: number }) =>
       apiFetch<{ ok: boolean }>(`/api/settings/google/accounts/${v.id}/tasks`, {
         method: 'PUT',
-        body: JSON.stringify({ enabled: v.enabled, memberId: v.memberId, listId: v.listId }),
+        body: JSON.stringify({ enabled: v.enabled, memberId: v.memberId, listId: v.listId, horizonDays: v.horizonDays }),
       }),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['settings'] });
@@ -103,7 +103,7 @@ export const GoogleTasksSection: React.FC<{ accounts: GoogleAccountInfo[]; onAll
             </p>
           )}
           {acc.tasksEnabled && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <label className="flex flex-col gap-1 text-[11px] font-bold text-stone-500">
                 Whose tasks
                 <select
@@ -133,7 +133,27 @@ export const GoogleTasksSection: React.FC<{ accounts: GoogleAccountInfo[]; onAll
                   ))}
                 </select>
               </label>
+              <label className="flex flex-col gap-1 text-[11px] font-bold text-stone-500">
+                Show tasks due
+                <select
+                  className={selectCls}
+                  value={acc.tasksHorizonDays}
+                  onChange={(e) => update.mutate({ id: acc.id, horizonDays: Number(e.target.value) })}
+                  data-testid="tasks-horizon"
+                >
+                  <option value={7}>Within 1 week</option>
+                  <option value={14}>Within 2 weeks</option>
+                  <option value={28}>Within 4 weeks</option>
+                  <option value={0}>Any time</option>
+                </select>
+              </label>
             </div>
+          )}
+          {acc.tasksEnabled && acc.tasksHorizonDays > 0 && (
+            <p className="text-[11px] text-stone-500">
+              Later tasks wait in Google and appear as their due date gets close. Overdue tasks and tasks without a due date always
+              show.
+            </p>
           )}
           {acc.tasksEnabled && acc.tasksSyncError && (
             <div className="text-[11px] font-semibold text-rose-600 break-words select-text">

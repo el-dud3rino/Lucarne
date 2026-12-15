@@ -122,7 +122,7 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
 - **Store order:** arrange the aisles in the order you walk your store.
 - Tap an aisle to collapse it (each device remembers), and checked items tuck into a **Completed** section you can show or hide.
 - **Usual items:** one-tap tiles for what your family adds most often (learned from the list, and never from recipe ingredients). Items already on the list are hidden, and **Edit** removes a tile.
-- **Google Tasks:** turn it on for a linked Google account in Settings, and its open tasks come into a **To-Do** list, tagged with the person they belong to (for example Dad), with due dates ("Overdue", "Due today", "Due Fri"). Tasks with a due date sort first. Checking one off, un-checking, renaming or deleting it on the wall does the same in Google, and changes made in Google show up within two minutes. To-dos added in Lucarne stay in Lucarne.
+- **Google Tasks:** turn it on for a linked Google account in Settings, and its open tasks come into a **To-Do** list, tagged with the person they belong to (for example Dad), with due dates ("Overdue", "Due today", "Due Fri"). Tasks with a due date sort first. Only tasks due in the next **1, 2 or 4 weeks** (your choice, 4 by default) or **any time** show; later ones wait in Google and appear as their date gets close, and overdue or undated tasks always show. Checking one off, un-checking, renaming or deleting it on the wall does the same in Google, and changes made in Google show up within two minutes. To-dos added in Lucarne stay in Lucarne.
 - Live updates between the wall and phones.
 
 **Meals**
