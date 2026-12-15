@@ -6,6 +6,9 @@ The release workflow stops if the tagged version has no section.
 
 ## [Unreleased]
 
+### Fixed
+- Recipe Box: cards were squeezed to fit the screen, which cut off every recipe's name, description and times. Cards now keep their full height and the box scrolls.
+
 ## [0.2.1] - 2026-11-16
 
 **Phone polish.** Readable photo-frame brief, one people picker on Chores, a Meals toolbar that fits, and docs brought up to date.
