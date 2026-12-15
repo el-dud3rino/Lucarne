@@ -175,8 +175,9 @@ export const MagicImportSheet: React.FC<{
           <input
             ref={fileRef}
             type="file"
+            // No `capture` attribute: it forces phones straight to the camera. Without it they offer
+            // the camera AND the photo library, so screenshots and older photos can be imported.
             accept="image/*"
-            capture="environment"
             className="hidden"
             onChange={(e) => {
               pickFile(e.target.files?.[0]);

@@ -6,6 +6,9 @@ The release workflow stops if the tagged version has no section.
 
 ## [Unreleased]
 
+### Fixed
+- Magic Import on phones opened only the camera. It now lets you take a photo or pick one from your library (screenshots and older photos too) ([#6](https://github.com/el-dud3rino/Lucarne/issues/6)).
+
 ## [0.2.1] - 2026-11-16
 
 **Phone polish.** Readable photo-frame brief, one people picker on Chores, a Meals toolbar that fits, and docs brought up to date.
