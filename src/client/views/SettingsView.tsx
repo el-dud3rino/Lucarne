@@ -1168,7 +1168,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
         <KeepSyncSection members={members} />
 
         {/* 6. Family Profiles & Colors (Heading verbatim for E2E tests) */}
-        <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs">
+        <section className="bg-white rounded-3xl border border-stone-200 p-5 space-y-4 shadow-2xs flex flex-col">
           <h3 className="text-lg font-extrabold text-slate-800 flex items-center gap-2">
             <Users className="w-5 h-5 text-rose-500" />
             Family Profiles & Colors
@@ -1244,7 +1244,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
               e.preventDefault();
               if (newMemberName.trim()) addMemberMutation.mutate();
             }}
-            className="pt-2 border-t border-stone-100 space-y-2.5"
+            className="mt-auto pt-2 border-t border-stone-100 space-y-2.5"
           >
             <div className="flex gap-2">
               <EmojiPickerButton
