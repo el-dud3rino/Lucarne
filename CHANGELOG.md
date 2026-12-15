@@ -10,6 +10,7 @@ The release workflow stops if the tagged version has no section.
 - **Google Keep sync works in Docker.** The image now includes the Python Keep helper. Link an account with `docker compose exec -it lucarne npm run keep:login`.
 
 ### Fixed
+- Magic Import on phones opened only the camera. It now lets you take a photo or pick one from your library (screenshots and older photos too) ([#6](https://github.com/el-dud3rino/Lucarne/issues/6)).
 - Google Calendar: new and changed events could stop arriving. When Google split its answer into pages, Lucarne read only the first page, then kept asking for the same page. It now reads every page.
 - Calendar sync no longer rewrites events that haven't changed, so screens only reload when something really changed. Holiday calendars, which Google sends in full every time, are now checked twice a day instead of every 90 seconds. **Sync Now** still checks them right away.
 - Recipe Box: cards were squeezed to fit the screen, which cut off every recipe's name, description and times. Cards now keep their full height and the box scrolls.
