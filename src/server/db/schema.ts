@@ -557,6 +557,18 @@ export const migrations: Migration[] = [
       }
     },
   },
+  {
+    version: 14,
+    name: '014_calendar_full_sync',
+    up: (d: DatabaseSync) => {
+      // When each calendar last did a full, reconciling sync (removes events deleted in Google
+      // that incremental syncs missed). NULL = never, so the next sync does one.
+      const cols = d.prepare('PRAGMA table_info(calendar_sources)').all() as Array<{ name: string }>;
+      if (!cols.some((c) => c.name === 'last_full_sync_at')) {
+        d.exec('ALTER TABLE calendar_sources ADD COLUMN last_full_sync_at TEXT DEFAULT NULL');
+      }
+    },
+  },
 ];
 
 export function initSchema(): void {

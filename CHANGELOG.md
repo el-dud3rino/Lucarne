@@ -6,6 +6,9 @@ The release workflow stops if the tagged version has no section.
 
 ## [Unreleased]
 
+### Fixed
+- Google Calendar: events deleted in Google could stay on the wall. Deleting a whole repeating event now removes all of its days. Each calendar also does a full check once a day (and whenever Google asks for one), which removes anything Google no longer has. If Google ever returns an empty calendar while the wall still has events, nothing is removed and Settings shows a sync problem instead.
+
 ## [0.2.2] - 2026-12-15
 
 **A weather page, a roomier Home, and calendar sync you can trust.** New and changed Google events now always arrive, people you tag in Lucarne stay tagged, and Google Keep sync works in Docker.
