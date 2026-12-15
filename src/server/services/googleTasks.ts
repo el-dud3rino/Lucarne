@@ -101,7 +101,11 @@ export function ensureTasksList(accountId: string): string {
   if (acc?.tasks_list_id && db.prepare('SELECT 1 FROM lists WHERE id = ?').get(acc.tasks_list_id)) return acc.tasks_list_id;
 
   // Reuse a non-grocery list already called To-Do (or Todo / To Do) before making one.
-  const existing = (db.prepare('SELECT id, name FROM lists WHERE is_grocery = 0').all() as Array<{ id: string; name: string }>).find(
+  const existing = (
+    db
+      .prepare('SELECT id, name FROM lists WHERE is_grocery = 0 AND id NOT IN (SELECT list_id FROM keep_list_links)')
+      .all() as Array<{ id: string; name: string }>
+  ).find(
     (l) => l.name.toLowerCase().replace(/[^a-z]/g, '') === 'todo'
   );
   let listId = existing?.id;

@@ -15,6 +15,12 @@ export const GoogleTasksSection: React.FC<{ accounts: GoogleAccountInfo[]; onAll
   const { data: members = [] } = useQuery({ queryKey: ['family'], queryFn: () => apiFetch<FamilyMember[]>('/api/family') });
   const { data: lists = [] } = useQuery({ queryKey: ['lists'], queryFn: () => apiFetch<TaskList[]>('/api/lists') });
 
+  const { data: keepStatus } = useQuery({
+    queryKey: ['keep-status'],
+    queryFn: () => apiFetch<{ links?: Array<{ listId: string }> }>('/api/keep/status'),
+  });
+  const keepLinked = new Set((keepStatus?.links ?? []).map((l) => l.listId));
+
   const update = useMutation({
     mutationFn: (v: { id: string; enabled?: boolean; memberId?: string | null; listId?: string; horizonDays?: number }) =>
       apiFetch<{ ok: boolean }>(`/api/settings/google/accounts/${v.id}/tasks`, {
@@ -126,7 +132,7 @@ export const GoogleTasksSection: React.FC<{ accounts: GoogleAccountInfo[]; onAll
                   value={acc.tasksListId || ''}
                   onChange={(e) => e.target.value && update.mutate({ id: acc.id, listId: e.target.value })}
                 >
-                  {lists.map((l) => (
+                  {lists.filter((l) => !keepLinked.has(l.id) || l.id === acc.tasksListId).map((l) => (
                     <option key={l.id} value={l.id}>
                       {l.emoji} {l.name}
                     </option>

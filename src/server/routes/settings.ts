@@ -366,6 +366,9 @@ settingsRouter.put('/google/accounts/:id/tasks', async (c) => {
   }
   if (body.listId !== undefined && body.listId) {
     if (!db.prepare('SELECT 1 FROM lists WHERE id = ?').get(body.listId)) return c.json({ error: 'Unknown list' }, 400);
+    if (db.prepare('SELECT 1 FROM keep_list_links WHERE list_id = ?').get(body.listId)) {
+      return c.json({ error: 'That list syncs with Google Keep. Pick another list, or unlink it from Keep first.' }, 400);
+    }
     db.prepare('UPDATE google_accounts SET tasks_list_id = ? WHERE id = ?').run(body.listId, id);
     db.prepare('UPDATE list_items SET list_id = ? WHERE id IN (SELECT item_id FROM google_task_links WHERE account_id = ?)').run(
       body.listId,

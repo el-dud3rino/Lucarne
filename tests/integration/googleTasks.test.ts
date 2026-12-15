@@ -24,6 +24,7 @@ test('Google Tasks come into the To-Do list, and changes on the wall go back', a
     const { db } = await import('../../src/server/db/connection.js');
     const { listsRouter } = await import('../../src/server/routes/lists.js');
     const { settingsRouter } = await import('../../src/server/routes/settings.js');
+    const { keepRouter } = await import('../../src/server/routes/keep.js');
     const { exchangeCodeAndSaveAccount } = await import('../../src/server/services/google.js');
     const { syncGoogleTasks } = await import('../../src/server/services/googleTasks.js');
     initSchema();
@@ -31,6 +32,7 @@ test('Google Tasks come into the To-Do list, and changes on the wall go back', a
     const app = new Hono();
     app.route('/api/lists', listsRouter);
     app.route('/api/settings', settingsRouter);
+    app.route('/api/keep', keepRouter);
     const api = async (method: string, url: string, body?: unknown) => {
       const res = await app.request(url, {
         method,
@@ -173,6 +175,17 @@ test('Google Tasks come into the To-Do list, and changes on the wall go back', a
     assert.ok(mock.tasksByList.get('tl_main')!.some((t) => t.id === 't_far'), 'nothing deleted in Google');
     assert.equal((await api('PUT', `/api/settings/google/accounts/${accId}/tasks`, { horizonDays: 5 })).status, 400);
     await api('PUT', `/api/settings/google/accounts/${accId}/tasks`, { horizonDays: 28 });
+
+    // A list can't sync with both Google Tasks and Keep.
+    const keepTry = await api('PUT', `/api/keep/links/${listId}`, { keepNoteId: 'note1', keepNoteTitle: 'To-Do' });
+    assert.equal(keepTry.status, 400);
+    assert.match(keepTry.json.error, /Google Tasks/);
+    const groceries = db.prepare("SELECT id FROM lists WHERE is_grocery = 1 LIMIT 1").get() as { id: string };
+    db.prepare("INSERT INTO keep_list_links (list_id, keep_note_id, keep_note_title, created_at) VALUES (?, 'note2', 'Shopping', ?)").run(groceries.id, new Date().toISOString());
+    const tasksTry = await api('PUT', `/api/settings/google/accounts/${accId}/tasks`, { listId: groceries.id });
+    assert.equal(tasksTry.status, 400);
+    assert.match(tasksTry.json.error, /Google Keep/);
+    db.prepare('DELETE FROM keep_list_links WHERE list_id = ?').run(groceries.id);
 
     // Another person can be chosen; imported items move with it.
     await api('PUT', `/api/settings/google/accounts/${accId}/tasks`, { memberId: 'mem-mom' });
