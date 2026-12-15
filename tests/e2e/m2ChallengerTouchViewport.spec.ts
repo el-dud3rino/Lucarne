@@ -496,6 +496,19 @@ test('Challenger M2: Touch Target Compliance & Multi-Viewport Overflow Stress', 
       }
     }
 
+    // The "+N more" checks below count exactly the events this test puts on days 18 and 19, so
+    // clear anything else there first. The seed adds events from today to today+3, which used to
+    // land on those days (and fail the counts) whenever the test ran between the 15th and 19th.
+    const stressDaysRes = await fetch(
+      `${server.url}/api/events?start=${encodeURIComponent(
+        new Date(curY, curM, 18).toISOString()
+      )}&end=${encodeURIComponent(new Date(curY, curM, 20).toISOString())}`
+    );
+    assert.ok(stressDaysRes.ok, 'list events on the stress days');
+    for (const ev of (await stressDaysRes.json()) as Array<{ id: string }>) {
+      await fetch(`${server.url}/api/events/${ev.id}`, { method: 'DELETE' });
+    }
+
     const makeIso = (day: number, hour: number, minute: number) => {
       const d = new Date(curY, curM, day, hour, minute, 0);
       return d.toISOString();
