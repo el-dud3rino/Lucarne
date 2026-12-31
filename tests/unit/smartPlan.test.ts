@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { findRule, parseAmount, recipeScale, reviewPlan, toRuleAmount } from '../../src/shared/storePackages.js';
 import { assignDates, choosePlan, ruleChecker, type PlanCandidate } from '../../src/shared/mealOptimizer.js';
 import { proteinPer100Cal } from '../../src/shared/nutrition.js';
+import { kidProblem } from '../../src/shared/kidFriendly.js';
 import { cookMethodsOf } from '../../src/shared/cookMethods.js';
 import type { RecipeIngredient } from '../../src/shared/types.js';
 
@@ -147,4 +148,20 @@ test('High protein goes by published numbers, not the title, and ignores impossi
   ];
   const ids = choosePlan(pool, 2, { people: 4, themes: [], prefer: [], highProtein: true }).map((c) => c.id).sort();
   assert.deepEqual(ids, ['Lemon chicken', 'Sheet pan shawarma']); // 8.6 g is the nearest miss
+});
+
+test('Kid friendly leaves out spoon food and spicy dishes, but not dishes that only sound like it', () => {
+  const problem = (title: string, tags: string[] = [], steps = 'Cook.', ings: RecipeIngredient[] = []) => kidProblem(cooked(title, steps, { tags }, ings).recipe);
+  for (const t of ['Chicken Noodle Soup', 'Beef Stew', 'White Chicken Chili', 'Corn Chowder', 'Slow Cooker Zuppa Toscana', 'Minestrone', 'Easy Ramen', 'Pork Green Chili']) assert.equal(problem(t), 'spoon', t);
+  assert.equal(problem('Tuscan White Beans', ['Soup']), 'spoon');
+  assert.equal(problem('Creamy Tortellini', [], 'Ladle into warm bowls and serve.'), 'spoon');
+  for (const t of ['Spicy Chicken Tacos', 'Buffalo Chicken Wraps', 'Jalapeño Popper Chicken']) assert.equal(problem(t), 'spicy', t);
+  assert.equal(problem('Mango chicken', [], 'Cook.', [ing('habanero pepper', 1)]), 'spicy');
+  for (const t of ['Chili-Lime Chicken', 'Sweet Chili Salmon', 'Turkey Meatballs', 'Not Spicy Beef Tacos', 'Sheet Pan Chicken Fajitas', 'Chili Mac', 'Green Chile Chicken Enchiladas', 'Serrano Ham Pizza']) assert.equal(problem(t), null, t);
+  // Cream-of-something soup as an ingredient is fine
+  assert.equal(problem('Chicken and Rice Casserole', [], 'Stir in the soup and bake.', [ing('cream of chicken soup', 1, 'can')]), null);
+  const base = { avoid: [], diets: [], maxMinutes: null, missing: [] };
+  const soup = cand('Lentil Soup', [ing('lentils', 1, 'cup')]).recipe;
+  assert.equal(ruleChecker({ ...base, kidFriendly: true })(soup, 30), 'kid');
+  assert.equal(ruleChecker({ ...base, kidFriendly: false })(soup, 30), null);
 });

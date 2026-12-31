@@ -22,6 +22,7 @@ test('Smart plan: rules -> review -> swap -> dinners and groceries saved (wall a
     await recipe('fried rice', [['eggs', 4], ['bell pepper', 1]]);
     await recipe('frittata', [['eggs', 8], ['zucchini', 1]]);
     await recipe('sandwich', [['egg', 1], ['cucumber', 1]]);
+    await recipe('egg soup', [['eggs', 12]]);
 
     browser = await chromium.launch({ channel: 'msedge', headless: true });
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
@@ -39,7 +40,10 @@ test('Smart plan: rules -> review -> swap -> dinners and groceries saved (wall a
     await sheet.getByRole('button', { name: 'Air fryer', exact: true }).click();
     await sheet.getByRole('button', { name: 'No Air fryer' }).click();
     assert.equal(await sheet.getByRole('button', { name: 'Air fryer', exact: true }).count(), 0);
+    // Family choices combine; kid friendly drops the soup even though it uses the eggs best
     await sheet.getByRole('button', { name: /^High protein/ }).click();
+    await sheet.getByRole('button', { name: 'Kid friendly' }).click();
+    assert.equal(await sheet.getByRole('button', { name: /^High protein/ }).getAttribute('aria-pressed'), 'true');
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/rules-wall.png` });
     await sheet.getByRole('button', { name: 'Build 2 dinners' }).click();
 
@@ -51,6 +55,7 @@ test('Smart plan: rules -> review -> swap -> dinners and groceries saved (wall a
 
     // Swapping in the 1-egg dinner re-checks straight away
     await sheet.getByRole('button', { name: 'Swap Zebra frittata' }).click();
+    assert.equal(await sheet.getByRole('button', { name: /^Zebra egg soup/ }).count(), 0);
     await sheet.getByRole('button', { name: /^Zebra sandwich/ }).click();
     assert.match(await sheet.locator('[data-testid="review-leftover"]').innerText(), /7 eggs left/);
     await sheet.getByRole('button', { name: 'Swap Zebra sandwich' }).click();

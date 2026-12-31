@@ -14,6 +14,7 @@ import {
   type RejectReason,
 } from '../../shared/mealOptimizer.js';
 import { COOK_METHODS, type CookMethod } from '../../shared/cookMethods.js';
+import { isSoupy } from '../../shared/kidFriendly.js';
 import type { Recipe } from '../../shared/types.js';
 import { openRecipePages, rankByTitleMatch, wordpressRecipeLinks, type FoundRecipe } from './recipes.js';
 
@@ -61,6 +62,7 @@ export function normalizeParams(raw: unknown): PlanParams {
     prefer: methods(b.prefer).filter((m) => !missing.includes(m)),
     missing,
     highProtein: b.highProtein === true,
+    kidFriendly: b.kidFriendly === true,
     dates: cleanList(b.dates, 14).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().slice(0, 7),
     people: Math.min(20, Math.max(1, Math.round(Number(b.people)) || 4)),
     themes: cleanList(b.themes, 5),
@@ -91,6 +93,9 @@ function recentRecipeIds(firstDate: string): Set<string> {
 export async function buildSmartPlan(params: PlanParams, saved: Recipe[], source: RecipeSource = liveSource): Promise<SmartPlan> {
   const deadline = Date.now() + BUDGET_MS;
   const check = ruleChecker(params);
+  /** Asked for soup AND kid friendly: the rule wins, so don't spend searches on it. */
+  const soupy = params.kidFriendly ? params.themes.filter(isSoupy) : [];
+  const themes = params.themes.filter((t) => !soupy.includes(t));
   const skipped = new Map<RejectReason, number>();
   const pool: PlanCandidate[] = [];
   const notes: string[] = [];
@@ -130,13 +135,14 @@ export async function buildSmartPlan(params: PlanParams, saved: Recipe[], source
 
   if (params.useWeb) {
     const vegetarian = params.diets.includes('vegetarian');
-    const ideas = params.themes.length > 0 ? params.themes : vegetarian ? ANYTHING_VEGETARIAN : ANYTHING;
+    const anything = vegetarian ? ANYTHING_VEGETARIAN : ANYTHING;
+    const ideas = themes.length > 0 ? themes : params.kidFriendly ? anything.filter((q) => !isSoupy(q)) : anything;
     // "slow cooker soup" first; plain "soup" still fills in when there aren't enough of those.
-    const base = params.themes.length > 0 ? params.themes : ['chicken', vegetarian ? 'beans' : 'beef'];
-    const favored = base.flatMap((t) => [...preferSearch, ...(params.highProtein ? ['high protein'] : [])].map((m) => `${m} ${t}`)).slice(0, 5);
+    const base = themes.length > 0 ? themes : ['chicken', vegetarian ? 'beans' : 'beef'];
+    const favored = base.flatMap((t) => [...preferSearch, ...(params.highProtein ? ['high protein'] : []), ...(params.kidFriendly ? ['kid friendly'] : [])].map((m) => `${m} ${t}`)).slice(0, 5);
     const queries = [...favored, ...ideas.slice(0, favored.length > 0 ? Math.max(1, 6 - favored.length) : 5)];
     const per = Math.ceil(Math.max(12, params.dates.length * 3) / queries.length);
-    const ask = (q: string) => (params.themes.length > 0 && vegetarian ? `vegetarian ${q}` : q);
+    const ask = (q: string) => (themes.length > 0 && vegetarian ? `vegetarian ${q}` : q);
     await Promise.all(queries.map((q) => search(ask(q), per)));
   }
 
@@ -153,7 +159,7 @@ export async function buildSmartPlan(params: PlanParams, saved: Recipe[], source
       await Promise.all(
         leftovers.map((l, i) => {
           searched.add(l.key);
-          const context = params.themes.length > 0 ? params.themes : preferSearch.length > 0 ? preferSearch : ['dinner'];
+          const context = themes.length > 0 ? themes : preferSearch.length > 0 ? preferSearch : ['dinner'];
           return search(`${l.search} ${context[(round + i) % context.length]}`, 3);
         })
       );
@@ -164,13 +170,14 @@ export async function buildSmartPlan(params: PlanParams, saved: Recipe[], source
   if (picks.length === 0) {
     throw new Error(
       params.useWeb
-        ? 'No recipes fit all of that. Try a longer time limit, fewer foods to avoid, or different ideas.'
-        : 'Nothing in your Recipe Box fits all of that. Turn on "Find new recipes" or loosen the limits.'
+        ? 'No recipes fit all of that. Try a longer time limit, fewer foods to avoid, or different ideas.' + (params.kidFriendly ? ' Kid friendly also leaves out soups, stews and spicy dishes.' : '')
+        : 'Nothing in your Recipe Box fits all of that. Turn on "Find new recipes" or loosen the limits.' + (params.kidFriendly ? ' Kid friendly also leaves out soups, stews and spicy dishes.' : '')
     );
   }
   if (params.useWeb && webCount === 0) notes.push("No new recipes came back from the recipe sites, so this uses only your Recipe Box.");
   if (picks.length < params.dates.length) notes.push(`Only ${picks.length} recipe${picks.length === 1 ? '' : 's'} fit, so some nights are still open.`);
-  if (params.themes.length > 0 && picks.some((p) => p.themes.length === 0)) notes.push("There weren't enough matches for what sounded good, so some nights are other dinners that fit your limits.");
+  if (soupy.length > 0) notes.push(`Kid friendly leaves out soups and stews, so "${soupy.join('", "')}" was skipped. Turn it off to include them.`);
+  if (themes.length > 0 && picks.some((p) => p.themes.length === 0)) notes.push("There weren't enough matches for what sounded good, so some nights are other dinners that fit your limits.");
   if (params.prefer.length > 0) {
     const fits = picks.filter((p) => usesPreferred(p, params.prefer)).length;
     if (fits < picks.length) notes.push(`${fits} of ${picks.length} dinners use the way of cooking you asked for; there weren't enough that also fit your other choices.`);

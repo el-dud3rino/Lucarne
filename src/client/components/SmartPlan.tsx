@@ -29,11 +29,12 @@ interface Prefs {
   prefer: CookMethod[];
   missing: CookMethod[];
   highProtein: boolean;
+  kidFriendly: boolean;
   useWeb: boolean;
 }
 
 const PREFS_KEY = 'lucarne.smartPlan';
-const DEFAULTS: Prefs = { people: 4, themes: '', avoid: '', diets: [], maxMinutes: null, prefer: [], missing: [], highProtein: false, useWeb: true };
+const DEFAULTS: Prefs = { people: 4, themes: '', avoid: '', diets: [], maxMinutes: null, prefer: [], missing: [], highProtein: false, kidFriendly: false, useWeb: true };
 function loadPrefs(): Prefs {
   try {
     return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') };
@@ -305,9 +306,10 @@ export const SmartPlanSheet: React.FC<{
             </div>
           </div>
           <div>
-            <div className={fieldLabel}>Diet</div>
+            <div className={fieldLabel}>Diet and family (pick any)</div>
             <div className="flex flex-wrap gap-2">
               <button type="button" aria-pressed={prefs.highProtein} onClick={() => set({ highProtein: !prefs.highProtein })} className={chip(prefs.highProtein)}>High protein (~10 g / 100 cal)</button>
+              <button type="button" aria-pressed={prefs.kidFriendly} onClick={() => set({ kidFriendly: !prefs.kidFriendly })} className={chip(prefs.kidFriendly)}>Kid friendly</button>
               {DIET_LABELS.map(([d, label]) => (
                 <button
                   key={d}
@@ -320,6 +322,7 @@ export const SmartPlanSheet: React.FC<{
                 </button>
               ))}
             </div>
+            {prefs.kidFriendly && <p className="text-xs text-stone-500 mt-1.5">Kid friendly leaves out soups, stews, chili and spicy dishes, going by the recipe's name, tags and steps. Cut food to a safe size for toddlers.</p>}
             {(prefs.diets.length > 0 || prefs.avoid.trim()) && (
               <p className="text-xs text-stone-500 mt-1.5">Checked by ingredient names only. For an allergy, read the recipe and labels too.</p>
             )}

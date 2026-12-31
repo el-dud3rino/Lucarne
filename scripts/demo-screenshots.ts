@@ -38,6 +38,8 @@ const server = spawn(process.execPath, ['--no-warnings', 'dist/server/server/ind
     // The demo's Maps key is a placeholder: send any Maps request to a dead local port, never to Google.
     GOOGLE_PLACES_BASE_URL: 'http://127.0.0.1:9',
     GOOGLE_ROUTES_BASE_URL: 'http://127.0.0.1:9',
+    GOOGLE_HEALTH_BASE_URL: 'http://127.0.0.1:9',
+    GOOGLE_OAUTH_BASE_URL: 'http://127.0.0.1:9',
   },
   stdio: 'ignore',
 });
@@ -79,6 +81,10 @@ const DEMO_CLOCK = (() => {
   d.setHours(16, 0, 0, 0);
   return d;
 })();
+
+// Late in a week or month the current one is mostly past (and empty in the demo), so show the next.
+const LATE_IN_WEEK = DEMO_CLOCK.getDay() >= 3;
+const LATE_IN_MONTH = DEMO_CLOCK.getDate() > 18;
 
 const nav = (page: Page, label: string) => page.locator('aside button', { hasText: label }).first().click();
 
@@ -145,6 +151,8 @@ try {
   await settle(wall);
   await shot(wall, 'calendar-5day');
 
+  const calendarNext = wall.locator('button:has-text("Today") + button').first();
+
   // Event form: Google Maps place + automatic drive time (from the demo's cached estimate)
   await wall.locator('button', { hasText: 'Haircuts' }).first().click();
   await wall.waitForSelector('text=Auto · 9 min');
@@ -154,10 +162,13 @@ try {
   await wall.locator('button', { hasText: 'Cancel' }).first().click();
 
   await wall.locator('button', { hasText: /^Week$/ }).first().click();
+  if (LATE_IN_WEEK) await calendarNext.click();
   await settle(wall);
   await shot(wall, 'calendar-week');
 
   await wall.locator('button', { hasText: /^Month$/ }).first().click();
+  await wall.locator('button', { hasText: /^Today$/ }).first().click();
+  if (LATE_IN_MONTH) await calendarNext.click();
   await settle(wall);
   await shot(wall, 'calendar-month');
 
@@ -197,18 +208,45 @@ try {
   await nav(wall, 'Lists');
   await settle(wall);
   await shot(wall, 'groceries');
+  await wall.locator('main button', { hasText: 'House Projects' }).first().click();
+  await settle(wall, 600);
+  await shot(wall, 'todos');
 
   await nav(wall, 'Meals');
+  const nextWeek = wall.locator('button:has-text("This Week") + button');
+  if (LATE_IN_WEEK) await nextWeek.click();
   await settle(wall, 2000); // recipe photos
   await shot(wall, 'meals');
 
-  const cook = wall.locator('text=Tap for Cook Mode').first();
-  if (await cook.count()) {
-    await cook.click();
-    await settle(wall, 1500);
-    await shot(wall, 'cook-mode');
-    await wall.keyboard.press('Escape');
-  }
+  // Smart plan, two weeks ahead (still empty), from the demo family's own recipes only (no recipe sites)
+  await wall.getByRole('button', { name: 'This Week' }).click();
+  await nextWeek.click();
+  await nextWeek.click();
+  await wall.getByRole('button', { name: 'Plan my week' }).click();
+  const sheet = wall.locator('[data-testid="smart-plan"]');
+  await sheet.getByRole('button', { name: /^Build 7/ }).waitFor();
+  const nights = sheet.locator('button[aria-pressed="true"][aria-label*=" "]');
+  for (let i = 0; i < 3; i++) await nights.last().click();
+  await sheet.getByLabel('Leave out').fill('mushrooms');
+  await sheet.getByRole('button', { name: '45 min' }).click();
+  await sheet.getByRole('button', { name: 'No Air fryer' }).click();
+  await sheet.getByRole('button', { name: 'Kid friendly' }).click();
+  await sheet.getByLabel(/Find new recipes online/).uncheck();
+  await settle(wall, 500);
+  await shot(wall, 'smart-plan');
+  await sheet.getByRole('button', { name: /^Build 4/ }).click();
+  await sheet.locator('[data-testid="plan-dinner"]').first().waitFor();
+  await settle(wall, 1000);
+  await shot(wall, 'smart-plan-review');
+  await wall.keyboard.press('Escape');
+
+  // Cook mode, scrolled to "I ate this"
+  await wall.getByRole('button', { name: /^Recipe Box/ }).click();
+  await wall.getByText('Sheet Pan Chicken Fajitas').first().click();
+  await wall.locator('[data-testid="ate-this"]').scrollIntoViewIfNeeded();
+  await settle(wall, 1500);
+  await shot(wall, 'cook-mode');
+  await wall.getByRole('button', { name: 'Exit' }).click();
 
   // Draw: a kid's picture, saved into the photo rotation
   await wall.goto(`${BASE}/?tab=draw`, { waitUntil: 'networkidle' }); // ('Draw' also matches buttons on Meals)
@@ -238,6 +276,18 @@ try {
     await wall.clock.fastForward(12_500);
     await wall.waitForTimeout(1200);
   }
+
+  // Themes: the same Home screen in other looks
+  const setTheme = (themeId: string) =>
+    fetch(`${BASE}/api/settings`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ themeId }) });
+  for (const id of ['night', 'elven-forest', 'christmas']) {
+    await setTheme(id);
+    await wall.goto(BASE, { waitUntil: 'networkidle' });
+    await wall.waitForSelector('[data-testid="home-view"]');
+    await settle(wall, 2000);
+    await shot(wall, `theme-${id}`);
+  }
+  await setTheme('classic');
   await wall.close();
 
   // ---------- phone companion, 390x844 ----------

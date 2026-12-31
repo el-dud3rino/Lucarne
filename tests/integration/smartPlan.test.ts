@@ -52,6 +52,16 @@ test('Smart plan: searches again for leftovers within the rules, then saves dinn
   const eggs = reviewCandidates(picks, 4).find((l) => l.key === 'eggs')!;
   assert.equal(eggs.status, 'complete');
 
+  // Kid friendly wins over asking for soup: no soup searches, no soup picked, and it says why.
+  const soup = page('soup', 'Egg drop soup bowl', 20, [['eggs', 4]]);
+  all.push(soup);
+  queries.length = 0;
+  const kidSource = { ...source, links: async (q: string) => (queries.push(q), [soup, rice, beans].map((p) => ({ title: p.recipe.title, url: p.url }))) };
+  const kids = await buildSmartPlan(normalizeParams({ dates: ['2027-01-04'], themes: ['soup', 'bowl'], kidFriendly: true }), [], kidSource as any);
+  assert.ok(kids.candidates.length > 0 && !kids.candidates.some((c) => /soup/i.test(c.recipe.title)));
+  assert.ok(!queries.some((q) => /soup/.test(q)), queries.join());
+  assert.match(kids.notes.join(' '), /"soup" was skipped/);
+
   // Save: a night that is already planned is left alone, and new recipes land in the Recipe Box once.
   db.prepare("INSERT INTO meal_plans (id, date_str, slot, custom_title, notes) VALUES ('x', '2027-01-05', 'dinner', 'Pizza night', '')").run();
   const dinners = plan.picks.map((p, i) => ({ dateStr: p.dateStr, recipe: picks[i].recipe, notes: 'Make 1.5×' }));
