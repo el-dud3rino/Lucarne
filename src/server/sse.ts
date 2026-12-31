@@ -18,7 +18,8 @@ export type RealtimeTopic =
   | 'rewards'
   | 'routines'
   | 'habits'
-  | 'art';
+  | 'art'
+  | 'macros';
 
 export function registerSSEClient(id: string, send: (chunk: string) => void): () => void {
   clients.set(id, { id, send });

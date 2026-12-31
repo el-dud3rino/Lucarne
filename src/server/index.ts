@@ -14,6 +14,8 @@ import { familyRouter } from './routes/family.js';
 import { eventsRouter } from './routes/events.js';
 import { choresRouter } from './routes/chores.js';
 import { listsRouter } from './routes/lists.js';
+import { macrosRouter } from './routes/macros.js';
+import { finishHealthLink, isHealthState } from './services/googleHealth.js';
 import { mealsRouter } from './routes/meals.js';
 import { photosRouter } from './routes/photos.js';
 import { handleGoogleOAuthCallbackRoute, settingsRouter } from './routes/settings.js';
@@ -112,11 +114,14 @@ app.get('/api/google/callback', async (c) => {
     return c.html('<h2>Missing authorization code.</h2><a href="/">Return to Lucarne</a>', 400);
   }
   try {
-    await handleGoogleOAuthCallbackRoute(code, origin);
+    const state = c.req.query('state');
+    if (isHealthState(state)) await finishHealthLink(state, code, origin);
+    else await handleGoogleOAuthCallbackRoute(code, origin);
     return c.redirect('/?tab=settings&oauth=success');
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'OAuth error';
-    return c.html(`<h2>Google Connection Error</h2><p>${msg}</p><a href="/">Back</a>`, 400);
+    const safe = msg.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    return c.html(`<h2>Google Connection Error</h2><p>${safe}</p><a href="/">Back</a>`, 400);
   }
 });
 
@@ -126,6 +131,7 @@ app.route('/api/events', eventsRouter);
 app.route('/api/chores', choresRouter);
 app.route('/api/lists', listsRouter);
 app.route('/api/meals', mealsRouter);
+app.route('/api/macros', macrosRouter);
 app.route('/api/photos', photosRouter);
 app.route('/api/settings', settingsRouter);
 app.route('/api/keep', keepRouter);

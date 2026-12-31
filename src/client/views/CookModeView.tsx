@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch } from '../lib/api.js';
+import { AteThis } from '../components/AteThis.js';
 import { MacroLog } from '../components/MacroLog.js';
 import type { Recipe } from '../../shared/types.js';
 
@@ -443,6 +444,7 @@ export const CookModeView: React.FC<CookModeViewProps> = ({
                 </button>
               );
             })}
+            <AteThis recipe={recipe} />
             <MacroLog recipe={recipe} />
           </div>
         </aside>

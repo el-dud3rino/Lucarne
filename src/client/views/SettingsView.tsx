@@ -32,6 +32,7 @@ import { CATEGORY_STYLES, EVENT_CATEGORIES, type EventCategory } from '../../sha
 import { CopyButton, Linkify, NoticeBanner, type NoticeTone } from '../components/NoticeBanner.js';
 import { WeatherWidget } from '../components/WeatherWidget.js';
 import { KeepSyncSection } from '../components/KeepSyncSection.js';
+import { GoogleHealthSection } from '../components/GoogleHealthSection.js';
 import { GoogleTasksSection } from '../components/GoogleTasksSection.js';
 import { ThemeSection } from '../components/ThemeSection.js';
 import { CalendarFeedsSection } from '../components/CalendarFeedsSection.js';
@@ -1035,6 +1036,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ settings, members })
           {googleData?.accounts && googleData.accounts.length > 0 && (
             <GoogleTasksSection accounts={googleData.accounts} onAllow={connectGoogleAccount} />
           )}
+          {settings.googleClientId && <GoogleHealthSection />}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input
