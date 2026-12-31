@@ -134,6 +134,7 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
 - **Cook mostly with:** favor one-pot, crockpot, Instant Pot, sheet-pan, air-fryer or grill dinners this week, and mark equipment you don't have so recipes that need it are left out. For crockpot dinners the time limit counts prep only.
 - **High protein:** favor dinners with about 10 g of protein per 100 calories, going by the numbers the recipe site publishes. Each dinner shows its figure.
 - **I ate this** (cook mode): log a serving's calories, protein, carbs and fat to an adult's **Google Health**, with Undo. Each person connects their own account, and Lucarne can only add meals and remove the ones it added. See [setup](#logging-meals-to-google-health).
+- **Copy link for MyFitnessPal** (untested): recipes that came from a website offer their link to paste into MyFitnessPal's own recipe importer, with the servings and macros to check it against.
 - **Grocery check before you save:** every item shows the package to buy and how much of it the week uses ("8 of 12 eggs"), grouped into used up, fresh leftovers, keeps, and couldn't check. Swap or remove a dinner and the check updates right away. Then save the dinners and send whole packages ("1 dozen", "2 cans") to the grocery list in one tap. Package sizes are typical US ones, so treat the amounts as a guide.
 - **Plan my week → Rotate my recipes:** fills the empty nights only from your own Recipe Box. With a Gemini key it picks for variety and follows notes like "quick on Tuesday, no fish"; without one it rotates favorites and least-recently-cooked first.
 - On phones, the week is a list with **Breakfast, Lunch and Dinner** for each day, opening on today. Swipe to change weeks.
@@ -543,7 +544,7 @@ Backlogged:
   - **Walmart** has no open cart or ordering API that we found; its cart API is for approved partners.
   - **Publix:** no public API found. Check whether its stores are available through the Instacart link.
 - **Recipes from Instagram reels and other videos:** read a pasted caption, or a video or screenshot you upload, with Gemini, and review the recipe before saving.
-- **MyFitnessPal** logging: a copy-link button for its recipe importer is started but untested ([#24](https://github.com/el-dud3rino/Lucarne/issues/24)).
+- **MyFitnessPal** sync: its API is reported closed to new developers, so for now there is only the copy-link button.
 - A Home Assistant / webhook integration.
 
  Ideas and requests are welcome in GitHub Issues.
