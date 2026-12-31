@@ -950,6 +950,61 @@ async function geminiCandidateLinks(ai: GoogleGenAI, query: string): Promise<Arr
   return parseCandidateLinks(plain.text);
 }
 
+// Pages opened recently, so building another plan (or searching again) doesn't download them twice.
+const openedPages = new Map<string, { recipe: Omit<Recipe, 'id' | 'createdAt'>; until: number }>();
+const OPENED_PAGE_TTL_MS = 6 * 60 * 60 * 1000;
+
+/**
+ * Opens recipe pages until `want` of them turn out to be real, readable recipes (adding to `found`).
+ * Made-up links, non-recipe pages and sites that block downloads are dropped; `tried` avoids repeats.
+ */
+export async function openRecipePages(
+  candidates: Array<{ url: string }>,
+  opts: { want: number; found?: FoundRecipe[]; tried?: Set<string>; maxPages?: number; deadline?: number; accept?: (r: FoundRecipe) => boolean }
+): Promise<FoundRecipe[]> {
+  const found = opts.found ?? [];
+  const tried = opts.tried ?? new Set<string>();
+  const foundUrls = new Set(found.map((f) => f.sourceUrl));
+  const queue = candidates
+    .map((c) => c.url.split('#')[0])
+    .filter((u) => {
+      if (tried.has(u) || isLikelyBlocked(u)) return false;
+      tried.add(u);
+      return true;
+    })
+    .slice(0, opts.maxPages ?? 16);
+  let next = 0;
+  const worker = async () => {
+    while (next < queue.length && found.length < opts.want && Date.now() < (opts.deadline ?? Infinity)) {
+      const url = queue[next++];
+      try {
+        const cached = openedPages.get(url);
+        let r = cached && cached.until > Date.now() ? cached.recipe : undefined;
+        if (r === undefined) {
+          r = await extractRecipeFromUrl(url, { preview: true });
+          if (openedPages.size > 500) openedPages.clear();
+          openedPages.set(url, { recipe: r, until: Date.now() + OPENED_PAGE_TTL_MS });
+        }
+        if (!r.title || r.ingredients.length === 0 || r.instructions.length === 0) continue;
+        const sourceUrl = r.sourceUrl || url;
+        if (foundUrls.has(sourceUrl)) continue;
+        const alreadySaved = Boolean(
+          db.prepare('SELECT 1 FROM recipes WHERE source_url = ? OR source_url = ? LIMIT 1').get(url, sourceUrl)
+        );
+        const hit: FoundRecipe = { ...r, sourceUrl, site: hostOf(sourceUrl), alreadySaved };
+        if (opts.accept && !opts.accept(hit)) continue;
+        foundUrls.add(sourceUrl);
+        if (found.length < opts.want) found.push(hit);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/\((401|403|429)\)/.test(msg)) blockedRecipeHosts.set(hostOf(url), Date.now() + BLOCKED_HOST_COOLDOWN_MS);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
+  return found;
+}
+
 /**
  * Meal search that only returns REAL recipes: candidate links come from food blogs' own search (and,
  * if that finds too few, from Gemini), then each page is opened with the URL importer and kept only if it really is a recipe page that can be read
@@ -958,40 +1013,8 @@ async function geminiCandidateLinks(ai: GoogleGenAI, query: string): Promise<Arr
  */
 export async function searchOrGenerateMealsWithGemini(query: string, want = 3): Promise<FoundRecipe[]> {
   const found: FoundRecipe[] = [];
-  const foundUrls = new Set<string>();
   const tried = new Set<string>();
-
-  /** Opens each candidate page and keeps the ones that really are readable recipes. */
-  const verify = async (candidates: Array<{ url: string }>) => {
-    const queue = candidates
-      .map((c) => c.url.split('#')[0])
-      .filter((u) => {
-        if (tried.has(u) || isLikelyBlocked(u)) return false;
-        tried.add(u);
-        return true;
-      })
-      .slice(0, 16);
-    let next = 0;
-    const worker = async () => {
-      while (next < queue.length && found.length < want) {
-        const url = queue[next++];
-        try {
-          const r = await extractRecipeFromUrl(url, { preview: true });
-          if (!r.title || r.ingredients.length === 0 || r.instructions.length === 0) continue;
-          if (foundUrls.has(r.sourceUrl || url)) continue;
-          foundUrls.add(r.sourceUrl || url);
-          const alreadySaved = Boolean(
-            db.prepare('SELECT 1 FROM recipes WHERE source_url = ? OR source_url = ? LIMIT 1').get(url, r.sourceUrl || url)
-          );
-          if (found.length < want) found.push({ ...r, site: hostOf(r.sourceUrl || url), alreadySaved });
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : String(err);
-          if (/\((401|403|429)\)/.test(msg)) blockedRecipeHosts.set(hostOf(url), Date.now() + BLOCKED_HOST_COOLDOWN_MS);
-        }
-      }
-    };
-    await Promise.all(Array.from({ length: 4 }, worker));
-  };
+  const verify = (candidates: Array<{ url: string }>) => openRecipePages(candidates, { want, found, tried });
 
   // 1. Real links from food blogs' own search (no Gemini needed, no quota used).
   // Blog search wants every word to appear, so leave out filler like "easy" or "best".

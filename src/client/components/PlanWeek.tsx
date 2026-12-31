@@ -4,6 +4,7 @@ import { CalendarCheck, Loader2, Sparkles } from 'lucide-react';
 import { apiFetch } from '../lib/api.js';
 import { NoticeBanner } from './NoticeBanner.js';
 import { Sheet, primaryBtn, secondaryBtn } from './Sheet.js';
+import { SmartPlanSheet } from './SmartPlan.js';
 import type { Recipe } from '../../shared/types.js';
 
 interface Planned {
@@ -13,13 +14,46 @@ interface Planned {
   reason: string;
 }
 
-/** "Plan my week": fills empty dinner nights from the family's own saved recipes only. */
-export const PlanWeekSheet: React.FC<{
+type PlanMode = 'smart' | 'box';
+
+/** Switches between the two ways to plan. */
+const ModeSwitch: React.FC<{ mode: PlanMode; onChange: (m: PlanMode) => void }> = ({ mode, onChange }) => (
+  <div className="bg-stone-200/75 p-1 rounded-2xl flex gap-1" role="group" aria-label="How to plan">
+    {([['smart', 'Smart plan'], ['box', 'Rotate my recipes']] as const).map(([m, label]) => (
+      <button
+        key={m}
+        type="button"
+        aria-pressed={mode === m}
+        onClick={() => onChange(m)}
+        className={`flex-1 h-10 min-h-[40px] rounded-xl text-sm font-bold transition ${mode === m ? 'bg-surface text-slate-900 shadow-xs' : 'text-stone-600'}`}
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+);
+
+interface PlanWeekProps {
   startDate: string;
   recipes: Recipe[];
   geminiConfigured: boolean;
+  groceryListId: string;
   onClose: () => void;
-}> = ({ startDate, recipes, geminiConfigured, onClose }) => {
+}
+
+/** "Plan my week": a smart plan built to use up what you buy, or a rotation of saved recipes. */
+export const PlanWeekSheet: React.FC<PlanWeekProps> = (props) => {
+  const [mode, setMode] = useState<PlanMode>('smart');
+  const modeSwitch = <ModeSwitch mode={mode} onChange={setMode} />;
+  return mode === 'smart' ? (
+    <SmartPlanSheet startDate={props.startDate} groceryListId={props.groceryListId} modeSwitch={modeSwitch} onClose={props.onClose} />
+  ) : (
+    <RotationSheet {...props} modeSwitch={modeSwitch} />
+  );
+};
+
+/** Fills empty dinner nights from the family's own saved recipes only. */
+const RotationSheet: React.FC<PlanWeekProps & { modeSwitch: React.ReactNode }> = ({ startDate, recipes, geminiConfigured, onClose, modeSwitch }) => {
   const queryClient = useQueryClient();
   const [notes, setNotes] = useState('');
   const [plan, setPlan] = useState<Array<Planned & { include: boolean }> | null>(null);
@@ -103,6 +137,7 @@ export const PlanWeekSheet: React.FC<{
       {info && <NoticeBanner tone="info" text={info} onDismiss={() => setInfo(null)} />}
       {!plan && (
         <>
+          {modeSwitch}
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}

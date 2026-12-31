@@ -3,6 +3,7 @@ import { ChefHat, Clock, ExternalLink, Flame, Users, X } from 'lucide-react';
 import type { Recipe } from '../../shared/types.js';
 import { macroShares } from '../../shared/nutrition.js';
 import { formatQuantityNumber } from '../../shared/ingredientAggregator.js';
+import { MacroLog } from './MacroLog.js';
 import { formatMinutes } from '../lib/time.js';
 
 type PreviewRecipe = Omit<Recipe, 'id' | 'createdAt'> & { site?: string; alreadySaved?: boolean };
@@ -149,6 +150,8 @@ export const RecipePreviewModal: React.FC<{
               {source ? `${source} doesn't publish nutrition for this recipe.` : 'No nutrition information for this recipe.'}
             </div>
           )}
+
+          <MacroLog recipe={recipe} />
 
           <div className="grid md:grid-cols-2 gap-5">
             <div>

@@ -130,7 +130,12 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
 - Recipe import from a URL without the ads and life stories (schema.org data, with optional Gemini fallback). The dish photo is saved locally.
 - **Meal search** (with a Gemini key): describe what you want ("easy chicken tacos") and get **real recipes from real recipe sites**, with their own photos. Results come first from popular food blogs' own site search, and Gemini suggests more only when that finds too few. Nothing is invented: every result is a page Lucarne opened and verified.
 - A **recipe preview** with servings, prep and cook time, and calories, protein, carbs and fat per serving, as published by the site.
-- **Plan my week:** fills the empty dinner nights **only with recipes from your own Recipe Box**. With a Gemini key it picks for variety and follows notes like "quick on Tuesday, no fish". Without a key, or when Gemini is busy, it rotates your recipes, favorites and least-recently-cooked first. You can swap any night before saving.
+- **Plan my week → Smart plan:** set your rules (nights, people, what sounds good, foods to leave out, diet, time limit) and Lucarne finds dinners that fit **and use up the fresh food you buy** where it can. If one recipe needs 2 eggs, it looks for others that use the rest of the dozen. It picks from your Recipe Box and real recipes on food blogs, checks what would be left over, and searches again for dinners that use it, always within your rules. Your choices come first; using up perishables is best effort. No Gemini key needed.
+- **Cook mostly with:** favor one-pot, crockpot, Instant Pot, sheet-pan, air-fryer or grill dinners this week, and mark equipment you don't have so recipes that need it are left out. For crockpot dinners the time limit counts prep only.
+- **High protein:** favor dinners with about 10 g of protein per 100 calories, going by the numbers the recipe site publishes. Each dinner shows its figure.
+- **Copy link for MyFitnessPal** (untested): recipes that came from a website offer their link to paste into MyFitnessPal's own recipe importer, with the servings and macros to check it against.
+- **Grocery check before you save:** every item shows the package to buy and how much of it the week uses ("8 of 12 eggs"), grouped into used up, fresh leftovers, keeps, and couldn't check. Swap or remove a dinner and the check updates right away. Then save the dinners and send whole packages ("1 dozen", "2 cans") to the grocery list in one tap. Package sizes are typical US ones, so treat the amounts as a guide.
+- **Plan my week → Rotate my recipes:** fills the empty nights only from your own Recipe Box. With a Gemini key it picks for variety and follows notes like "quick on Tuesday, no fish"; without one it rotates favorites and least-recently-cooked first.
 - On phones, the week is a list with **Breakfast, Lunch and Dinner** for each day, opening on today. Swipe to change weeks.
 - Send a week's ingredients to the grocery list, combining duplicates.
 - Bulk import from a JSON file of meals.
@@ -263,7 +268,7 @@ Get a free API key at [Google AI Studio](https://aistudio.google.com/apikey), th
 Some large recipe sites (for example Allrecipes, EatingWell, Budget Bytes and Simply Recipes) block automated downloads, so importing their URLs fails with "HTTP 403", and meal search skips them. For those, use JSON import below, or add the recipe by hand.
 
 ### Magic Import & Plan my week (Gemini)
-Both use the same Gemini key as meal search. **Magic Import** (Calendar → ✨ Magic Import) sends the photo or text to Gemini. It returns draft events for you to check, and nothing is saved until you tap **Add**. Photos are shrunk to 2,000 px before upload. **Plan my week** (Meals) sends only your recipe titles and tags, never invents a recipe, and falls back to a simple rotation if Gemini is unavailable.
+Both use the same Gemini key as meal search. **Magic Import** (Calendar → ✨ Magic Import) sends the photo or text to Gemini. It returns draft events for you to check, and nothing is saved until you tap **Add**. Photos are shrunk to 2,000 px before upload. **Rotate my recipes** (Meals → Plan my week) sends only your recipe titles and tags, never invents a recipe, and falls back to a simple rotation if Gemini is unavailable.
 
 ### Place search & drive times (Google Maps)
 With a Maps key, the event form's location box searches places as you type ("bright smiles" → the dentist's full address). Every upcoming event with a full address, including events synced from Google Calendar, gets a drive time from home with predicted traffic. That feeds the "Leave in 10 min" banner. A drive time you pick on an event ("No drive", "15 min drive", …) always wins; **Auto** uses Google's estimate.
@@ -495,7 +500,7 @@ There is no Lucarne cloud. Everything is stored on your own device. Data goes on
 - Google Maps, if you add a Maps key: what you type in the place search, your home address, and the addresses of upcoming events (including synced ones) to work out drive times;
 - Gemini, if you add a key: your meal-search words; for pages without structured recipe data, the page text; the photo or text you give **Magic Import**; and your recipe titles and planning notes for **Plan my week**;
 - the calendar-link (.ics) addresses you add, which Lucarne downloads every 30 minutes;
-- the recipe websites whose pages you import or that meal search checks (Lucarne downloads those pages and photos like a browser would). Meal search also sends your search words to a list of food blogs' own site search.
+- the recipe websites whose pages you import or that meal search checks (Lucarne downloads those pages and photos like a browser would). Meal search and Smart plan also send search words (such as "tacos" or a leftover ingredient) to a list of food blogs' own site search. The foods you leave out are checked on your own device and are not sent.
 
 See [`docs/privacy.html`](docs/privacy.html).
 
@@ -519,7 +524,18 @@ All product names and trademarks belong to their owners. Lucarne's unofficial in
 
 ## Roadmap
 
-Backlogged: a Home Assistant / webhook integration. Ideas and requests are welcome in GitHub Issues.
+Backlogged:
+- **Send the grocery list to a store for pickup or delivery.** What we know so far (checked December 2026):
+  - **Instacart** is the best first target. Its [Developer Platform](https://docs.instacart.com/developer_platform_api/api/products/create_shopping_list_page) turns a list of items into a shopping page link, where you pick the store and check out. It needs an API key, and [production keys are reviewed](https://docs.instacart.com/developer_platform_api/guide/concepts/launch_activities/approval_process). Still to check: whether a self-hosted home project qualifies.
+  - **Kroger** has a public API that can add items to a signed-in customer's cart. Items must first be matched to Kroger products.
+  - **Walmart** has no open cart or ordering API that we found; its cart API is for approved partners.
+  - **Publix:** no public API found. Check whether its stores are available through the Instacart link.
+- **Recipes from Instagram reels and other videos:** read a pasted caption, or a video or screenshot you upload, with Gemini, and review the recipe before saving.
+- **Log a dinner's macros to Google Health** (per person, with a serving size). The [Google Health API](https://developers.google.com/health/data-types/nutrition) lets a server add meals with calories, protein, carbs and fat, so this may not need a phone app. To check first: re-linking accounts with the new permission, and that an unpublished Google project's sign-in expires every 7 days. The alternative is a small Android app that writes to Health Connect.
+- **MyFitnessPal** sync: its API is reported closed to new developers, so for now there is only the copy-link button.
+- A Home Assistant / webhook integration.
+
+ Ideas and requests are welcome in GitHub Issues.
 
 ## License
 
