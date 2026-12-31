@@ -29,8 +29,15 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
     <td><img src="docs/screenshots/groceries.jpg" alt="Grocery list sorted by aisle"><br><sub><b>Groceries</b>: sorted by aisle, with your family's usual items one tap away</sub></td>
   </tr>
   <tr>
+    <td><img src="docs/screenshots/todos.jpg" alt="To-do list with due dates and whose each one is"><br><sub><b>To-dos</b>: due dates and whose they are; Google Tasks can fill a list like this</sub></td>
     <td><img src="docs/screenshots/meals.jpg" alt="Weekly meal planner"><br><sub><b>Meal planner</b>: send the week's ingredients to the list</sub></td>
-    <td><img src="docs/screenshots/cook-mode.jpg" alt="Cook mode"><br><sub><b>Cook Mode</b>: big text, the screen stays awake</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/smart-plan.jpg" alt="Smart plan rules: nights, foods to leave out, time limit, equipment, kid friendly"><br><sub><b>Smart plan</b>: set your rules for the week, such as time, equipment, high protein or kid friendly</sub></td>
+    <td><img src="docs/screenshots/smart-plan-review.jpg" alt="Smart plan review: dinners beside a grocery check"><br><sub><b>Grocery check</b>: see what each package is used for and what's left before you save</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/cook-mode.jpg" alt="Cook mode with the I ate this card"><br><sub><b>Cook Mode</b>: big text, the screen stays awake, and "I ate this" logs the meal to Google Health</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/draw.jpg" alt="Drawing pad with crayons, markers and paint"><br><sub><b>Draw</b>: crayons, markers and paint for little kids, no reading needed</sub></td>
@@ -39,6 +46,13 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
   <tr>
     <td width="50%"><img src="docs/screenshots/event-drive.jpg" alt="Event form with Google Maps place and automatic drive time"><br><sub><b>Drive times</b>: search a place, and Google Maps fills in the drive from home (your own choice always wins)</sub></td>
     <td width="50%"><img src="docs/screenshots/calendar-week.jpg" alt="Week view"><br><sub><b>Week view</b>: the whole family's week at a glance</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/theme-night.jpg" alt="Night theme"><br><sub><b>Night theme</b>: one of several looks, applied to every screen at once</sub></td>
+    <td><img src="docs/screenshots/theme-elven-forest.jpg" alt="Elven Forest theme with vines and fireflies"><br><sub><b>Elven Forest</b>: vines, gold trim and drifting fireflies</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/theme-christmas.jpg" alt="Christmas theme with lights, holly and snow"><br><sub><b>Holiday themes</b>: offered three weeks ahead, and your usual look comes back afterwards</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="docs/screenshots/screensaver.jpg" alt="Photo screensaver with today's brief"><br><sub><b>Photo frame</b>: your photos with today's brief: when to leave, events, dinner, chores left, countdowns and a jacket/umbrella hint</sub></td>
@@ -51,7 +65,8 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
   <img src="docs/screenshots/phone-chores.jpg" alt="Phone companion: chores with a row of avatars" width="190">
   <img src="docs/screenshots/phone-meals.jpg" alt="Phone companion: breakfast, lunch and dinner for each day" width="190">
   <img src="docs/screenshots/phone-groceries.jpg" alt="Phone companion: grocery list" width="190">
-  <br><sub><b>Phone companion</b>: the same app on any phone on your Wi-Fi: an agenda or month calendar, one person's chores at a time, the week's meals and the grocery list</sub>
+  <img src="docs/screenshots/phone-screensaver.jpg" alt="Phone companion: photo frame with today's brief" width="190">
+  <br><sub><b>Phone companion</b>: the same app on any phone on your Wi-Fi: an agenda or month calendar, one person's chores at a time, the week's meals, the grocery list and the photo frame</sub>
 </p>
 
 <sub>Screenshots show a fictional demo household (<code>npm run demo:seed</code>).</sub>
@@ -82,7 +97,7 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
 ## Features
 
 **Home: today at a glance**
-- The wall opens on **Home**: today's calendar in the left third, with a "now" line, past events faded and what's on right now highlighted, plus the weather and tonight's dinner.
+- The wall opens on **Home**: today's calendar in the left third, with a "now" line, past events faded and what's on right now highlighted, drive times ("leave 3:40 PM"), plus the weather and tonight's dinner.
 - On the right, **each person's chores** in their own color, plus "up for grabs", with today's stars and progress bars. On the wall everyone fits side by side (it only scrolls with a lot of people); on phones, swipe left and right. Tap to check one off.
 - Below that, **every list** side by side: check items off, or add one right there. A checked item stays visible, crossed out, so a mis-tap is one tap to undo.
 - Phones still open on the calendar; Home is one tap away in the bottom bar.
@@ -133,6 +148,7 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
 - **Plan my week → Smart plan:** set your rules (nights, people, what sounds good, foods to leave out, diet, time limit) and Lucarne finds dinners that fit **and use up the fresh food you buy** where it can. If one recipe needs 2 eggs, it looks for others that use the rest of the dozen. It picks from your Recipe Box and real recipes on food blogs, checks what would be left over, and searches again for dinners that use it, always within your rules. Your choices come first; using up perishables is best effort. No Gemini key needed.
 - **Cook mostly with:** favor one-pot, crockpot, Instant Pot, sheet-pan, air-fryer or grill dinners this week, and mark equipment you don't have so recipes that need it are left out. For crockpot dinners the time limit counts prep only.
 - **High protein:** favor dinners with about 10 g of protein per 100 calories, going by the numbers the recipe site publishes. Each dinner shows its figure.
+- **Kid friendly:** leaves out soups, stews, chili and spicy dishes, so toddlers can manage with fingers or a fork. It goes by the recipe's name, tags and steps. Combine it with high protein and any of the diets.
 - **I ate this** (cook mode): log a serving's calories, protein, carbs and fat to an adult's **Google Health**, with Undo. Each person connects their own account, and Lucarne can only add meals and remove the ones it added. See [setup](#logging-meals-to-google-health).
 - **Grocery check before you save:** every item shows the package to buy and how much of it the week uses ("8 of 12 eggs"), grouped into used up, fresh leftovers, keeps, and couldn't check. Swap or remove a dinner and the check updates right away. Then save the dinners and send whole packages ("1 dozen", "2 cans") to the grocery list in one tap. Package sizes are typical US ones, so treat the amounts as a guide.
 - **Plan my week → Rotate my recipes:** fills the empty nights only from your own Recipe Box. With a Gemini key it picks for variety and follows notes like "quick on Tuesday, no fish"; without one it rotates favorites and least-recently-cooked first.
@@ -172,9 +188,9 @@ One Node.js process serves the API, the web app, and a live update stream, backe
 |---|---|
 | Server | Node.js 24, [Hono](https://hono.dev), built-in `node:sqlite` (WAL), Server-Sent Events |
 | Web app | React 19, Vite, Tailwind CSS v4, TanStack Query, lucide icons |
-| Integrations | Google Calendar API, Google Photos Picker API, Google Tasks API, Open-Meteo weather and place lookup, optional Google Maps (Places API (New) + Routes API), optional Gemini; optional Python helper for Google Keep |
+| Integrations | Google Calendar API, Google Photos Picker API, Google Tasks API, optional Google Health API, Open-Meteo weather and place lookup, optional Google Maps (Places API (New) + Routes API), optional Gemini; optional Python helper for Google Keep |
 
-Everything works offline except syncing with Google and calendar links, the weather, and the Gemini features (Magic Import, meal search, AI week planning).
+Everything works offline except syncing with Google and calendar links, logging to Google Health, the weather, finding new recipes online, and the Gemini features (Magic Import, meal search, AI week planning).
 
 ## Hardware
 
@@ -403,7 +419,7 @@ sudo -u lucarne nano .env        # add your Google client ID/secret (see above)
 **Or skip the build with a release download.** Each [GitHub release](https://github.com/el-dud3rino/Lucarne/releases) has a prebuilt `lucarne-vX.Y.Z.tar.gz`. It installs faster and needs no build tools:
 ```bash
 sudo useradd --system --create-home --shell /usr/sbin/nologin lucarne
-curl -fsSL -o /tmp/lucarne.tar.gz https://github.com/el-dud3rino/Lucarne/releases/download/v0.4.0/lucarne-v0.4.0.tar.gz
+curl -fsSL -o /tmp/lucarne.tar.gz https://github.com/el-dud3rino/Lucarne/releases/download/v0.4.1/lucarne-v0.4.1.tar.gz
 sudo mkdir -p /opt/lucarne
 sudo tar -xzf /tmp/lucarne.tar.gz -C /opt/lucarne --strip-components=1
 sudo chown -R lucarne:lucarne /opt/lucarne
@@ -512,7 +528,7 @@ There is no Lucarne cloud. Everything is stored on your own device. Data goes on
 - Google Maps, if you add a Maps key: what you type in the place search, your home address, and the addresses of upcoming events (including synced ones) to work out drive times;
 - Gemini, if you add a key: your meal-search words; for pages without structured recipe data, the page text; the photo or text you give **Magic Import**; and your recipe titles and planning notes for **Plan my week**;
 - the calendar-link (.ics) addresses you add, which Lucarne downloads every 30 minutes;
-- the recipe websites whose pages you import or that meal search checks (Lucarne downloads those pages and photos like a browser would). Meal search and Smart plan also send search words (such as "tacos" or a leftover ingredient) to a list of food blogs' own site search. The foods you leave out are checked on your own device and are not sent.
+- the recipe websites whose pages you import or that meal search checks (Lucarne downloads those pages and photos like a browser would). Meal search and Smart plan also send search words (such as "tacos" or a leftover ingredient) to a list of food blogs' own site search. The foods you leave out are checked on your own device and are not sent. **Smart plan** does the same with short searches made from your ideas, cooking style and leftover ingredients, unless you turn off finding new recipes online.
 
 See [`docs/privacy.html`](docs/privacy.html).
 

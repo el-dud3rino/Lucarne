@@ -6,6 +6,16 @@ The release workflow stops if the tagged version has no section.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-31
+
+**Kid-friendly dinners.** Smart plan can leave out the meals toddlers struggle with, and the README has fresh screenshots of everything new since v0.2.
+
+### Added
+- **Kid friendly** in Smart plan leaves out soups, stews, chili and spicy dishes, going by the recipe's name, tags and steps. Combine it with high protein and any of the diets. If you also ask for soup, Lucarne skips that and tells you.
+
+### Docs
+- Screenshots retaken, with new ones for Smart plan, the grocery check, "I ate this", to-dos and themes. The home page and privacy policy now cover Google Tasks and Google Health.
+
 ## [0.4.0] - 2026-12-31
 
 **Smart meal planning and Google Health.** Tell Lucarne how you want to eat and cook this week, and it finds real recipes that fit and shows how much of each package you'll use. After dinner, tap "I ate this" to log the calories and macros to Google Health.

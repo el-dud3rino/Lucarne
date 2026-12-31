@@ -1,5 +1,6 @@
 import { groceryCost, proteinOf, reviewPlan, type PlanRecipe, type ReviewLine } from './storePackages.js';
 import { busyMinutes, cookMethodsOf, needsMissingGear, type CookMethod } from './cookMethods.js';
+import { kidProblem } from './kidFriendly.js';
 import { HIGH_PROTEIN_PER_100, proteinPer100Cal } from './nutrition.js';
 import type { Recipe } from './types.js';
 
@@ -28,6 +29,8 @@ export interface PlanParams {
   prefer: CookMethod[];
   /** Favor dinners with about 10 g of protein per 100 calories */
   highProtein: boolean;
+  /** Leave out soups, stews and spicy dishes */
+  kidFriendly: boolean;
   /** Equipment this kitchen doesn't have */
   missing: CookMethod[];
   /** Look for new recipes online, or only use the Recipe Box */
@@ -81,10 +84,10 @@ const MAIN = /\b(main|dinner|entr[eé]e|supper)/i;
 const NOT_DINNER_TAG = /\b(dessert|breakfast|brunch|snack|drink|beverage|cocktail|side|appetizer|sauce|condiment|dressing|bread|baking|dip)/i;
 const NOT_DINNER_TITLE = /\b(cookies?|brownies?|cupcakes?|cheesecakes?|muffins?|smoothies?|cocktails?|frosting|ice cream|dressing|seasoning|fudge|pancakes|waffles|dip|lemonade|marinade|how to)\b/i;
 
-export type RejectReason = 'avoid' | 'diet' | 'time' | 'no-time' | 'not-dinner' | 'gear';
+export type RejectReason = 'avoid' | 'diet' | 'time' | 'no-time' | 'not-dinner' | 'gear' | 'kid';
 
 /** Compiled once per plan: why a recipe breaks the family's rules, or null if it's fine. */
-export function ruleChecker(params: Pick<PlanParams, 'avoid' | 'diets' | 'maxMinutes' | 'missing'>) {
+export function ruleChecker(params: Pick<PlanParams, 'avoid' | 'diets' | 'maxMinutes' | 'missing' | 'kidFriendly'>) {
   const avoid = params.avoid.map((a) => a.trim()).filter(Boolean).map(foodMatcher);
   const meatless = params.diets.includes('vegetarian') ? [foodMatcher('meat'), foodMatcher('fish')] : [];
   const diets = params.diets.filter((d) => d !== 'vegetarian').map((d) => foodMatcher(d === 'gluten-free' ? 'gluten' : 'dairy'));
@@ -98,6 +101,7 @@ export function ruleChecker(params: Pick<PlanParams, 'avoid' | 'diets' | 'maxMin
     const main = texts.map((t) => t.replace(/\([^)]*\)*/g, ' ').replace(/ or .*/, ''));
     if (meatless.some((hit) => main.some(hit))) return 'diet';
     if (diets.some((hit) => texts.some(hit))) return 'diet';
+    if (params.kidFriendly && kidProblem(recipe)) return 'kid';
     if (needsMissingGear(recipe, params.missing)) return 'gear';
     if (params.maxMinutes !== null) {
       const busy = busyMinutes(recipe, minutes);

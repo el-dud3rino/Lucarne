@@ -194,19 +194,55 @@ runTransaction(() => {
     item.run(crypto.randomUUID(), text, qty, classifyGroceryItem(text), checked ? 1 : 0, i % 3 === 0 ? MOM : DAD, new Date(Date.now() - i * 60_000).toISOString())
   );
 
-  // ---------- this week's meal plan ----------
+  // ---------- to-dos with due dates (what Google Tasks fills in when it's turned on) ----------
+  const todo = db.prepare(
+    `INSERT INTO list_items (id, list_id, text, quantity, category, checked, added_by_member_id, updated_at, due_date)
+     VALUES (?, 'list-todos', ?, '', 'Other', 0, ?, ?, ?)`
+  );
+  const todos: Array<[string, string, number]> = [
+    ['Sign field trip form', MOM, 0], ['Order birthday cake', DAD, 2], ['Book dentist for Leo', MOM, 5], ['Renew car registration', DAD, 12],
+  ];
+  todos.forEach(([text, who, due]) => todo.run(crypto.randomUUID(), text, who, nowIso, dateStr(day(due))));
+
+  // ---------- meal plan: today through the end of next week ----------
   const recipes = db.prepare('SELECT id, title FROM recipes ORDER BY title').all() as Array<{ id: string; title: string }>;
   const plan = db.prepare(
     `INSERT OR REPLACE INTO meal_plans (id, date_str, slot, recipe_id, custom_title, notes) VALUES (?, ?, ?, ?, ?, ?)`
   );
   const dinners: Array<string | null> = [recipes[0]?.id ?? null, null, recipes[1]?.id ?? null, null, null, recipes[2]?.id ?? null, null];
   const customs = ['', 'Taco Tuesday', '', 'Leftovers', 'Pizza night', '', 'Grilled cheese & tomato soup'];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 14 - day(0).getDay(); i++) {
     const d = dateStr(day(i));
-    plan.run(crypto.randomUUID(), d, 'dinner', dinners[i], dinners[i] ? '' : customs[i], '');
+    plan.run(crypto.randomUUID(), d, 'dinner', dinners[i % 7], dinners[i % 7] ? '' : customs[i % 7], '');
     if (i % 2 === 0) plan.run(crypto.randomUUID(), d, 'breakfast', null, i === 0 ? 'Pancakes & berries' : 'Oatmeal bar', '');
-    if (i < 5) plan.run(crypto.randomUUID(), d, 'lunch', null, i % 2 ? 'Turkey wraps' : 'Leftovers', '');
+    if (i % 7 < 5) plan.run(crypto.randomUUID(), d, 'lunch', null, i % 2 ? 'Turkey wraps' : 'Leftovers', '');
   }
+
+  // ---------- more family recipes, so Smart plan has something to choose from ----------
+  type Ing = [name: string, quantity: number, unit: string];
+  const addRecipe = db.prepare(
+    `INSERT INTO recipes (id, title, description, image_url, source_url, prep_minutes, cook_minutes, servings, tags_json, ingredients_json, instructions_json, favorite, created_at)
+     VALUES (?, ?, '', NULL, NULL, ?, ?, 4, ?, ?, ?, 0, ?)`
+  );
+  const family: Array<[string, number, number, Ing[], string[]]> = [
+    ['Veggie Fried Rice', 10, 15, [['Eggs', 4, ''], ['Rice', 2, 'cups'], ['Frozen Peas', 1, 'cup'], ['Carrots', 2, ''], ['Green Onions', 4, '']], ['Cook the rice and let it cool.', 'Scramble the eggs in a large skillet, then stir in the vegetables and rice until hot.']],
+    ['Spinach & Cheddar Frittata', 10, 20, [['Eggs', 8, ''], ['Baby Spinach', 5, 'oz'], ['Cheddar Cheese', 4, 'oz'], ['Bell Pepper', 1, '']], ['Soften the pepper and spinach in an oven-safe skillet.', 'Pour in the beaten eggs and cheese, and bake at 375°F until set.']],
+    ['Turkey Taco Night', 10, 15, [['Ground Turkey', 1, 'lb'], ['Flour Tortillas', 8, ''], ['Cheddar Cheese', 4, 'oz'], ['Tomatoes', 2, ''], ['Black Beans', 1, 'can']], ['Brown the turkey in a skillet and stir in the beans.', 'Fill the tortillas and add the toppings.']],
+    ['Chicken & Broccoli Pasta', 10, 20, [['Chicken Breasts', 1, 'lb'], ['Pasta', 1, 'lb'], ['Broccoli', 1, 'head'], ['Parmesan', 3, 'oz']], ['Boil the pasta in a pot, adding the broccoli for the last 3 minutes.', 'Cook the chicken in a skillet, then toss everything with the cheese.']],
+    ['Mini Meatball Subs', 15, 20, [['Ground Beef', 1, 'lb'], ['Eggs', 1, ''], ['Hot Dog Buns', 8, ''], ['Mozzarella', 4, 'oz']], ['Roll small meatballs and bake on a sheet pan at 400°F for 15 minutes.', 'Fill the buns, top with cheese and warm until melted.']],
+    ['Tomato Soup & Grilled Cheese', 10, 25, [['Crushed Tomatoes', 28, 'oz'], ['Bread', 8, 'slices'], ['Cheddar Cheese', 8, 'oz']], ['Simmer the tomatoes and blend until smooth.', 'Toast the sandwiches in a skillet.']],
+  ];
+  family.forEach(([title, prep, cook, ings, steps]) =>
+    addRecipe.run(
+      crypto.randomUUID(), title, prep, cook, JSON.stringify(['Dinner']),
+      JSON.stringify(ings.map(([name, quantity, unit]) => ({ name, quantity, unit, notes: '', category: classifyGroceryItem(name) }))),
+      JSON.stringify(steps), nowIso
+    )
+  );
+  // Pretend numbers and a pretend Google Health link, so cook mode shows "I ate this".
+  // demo-screenshots.ts points Google Health at a dead local port and never logs anything.
+  db.prepare("UPDATE recipes SET nutrition_json = ? WHERE id = 'rec-fajitas'").run(JSON.stringify({ calories: 420, proteinG: 38, carbsG: 36, fatG: 13 }));
+  db.prepare("INSERT INTO health_links (member_id, email, access_token, refresh_token, expiry_date, created_at) VALUES (?, 'dad@example.com', 'demo', 'demo', 0, ?)").run(DAD, nowIso);
 
   // ---------- getting there: drive times and drivers ----------
   // A swim lesson at 4:40 PM with a 20 min drive. Screenshots pin the clock to 4:00 PM
