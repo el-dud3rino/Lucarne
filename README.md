@@ -528,7 +528,7 @@ There is no Lucarne cloud. Everything is stored on your own device. Data goes on
 - Google Maps, if you add a Maps key: what you type in the place search, your home address, and the addresses of upcoming events (including synced ones) to work out drive times;
 - Gemini, if you add a key: your meal-search words; for pages without structured recipe data, the page text; the photo or text you give **Magic Import**; and your recipe titles and planning notes for **Plan my week**;
 - the calendar-link (.ics) addresses you add, which Lucarne downloads every 30 minutes;
-- the recipe websites whose pages you import or that meal search checks (Lucarne downloads those pages and photos like a browser would). Meal search and Smart plan also send search words (such as "tacos" or a leftover ingredient) to a list of food blogs' own site search. The foods you leave out are checked on your own device and are not sent. **Smart plan** does the same with short searches made from your ideas, cooking style and leftover ingredients, unless you turn off finding new recipes online.
+- the recipe websites whose pages you import or that meal search checks (Lucarne downloads those pages and photos like a browser would). Meal search and Smart plan also send search words (such as "tacos" or a leftover ingredient) to a list of food blogs' own site search. The foods you leave out are checked on your own device and are not sent.
 
 See [`docs/privacy.html`](docs/privacy.html).
 
