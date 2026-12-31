@@ -31,6 +31,19 @@ export function normalizeNutrition(raw: unknown): RecipeNutrition | null {
   return Object.values(n).some((v) => v !== null) ? n : null;
 }
 
+/** "High protein" means about 10 g per 100 calories; 9 and up counts. */
+export const HIGH_PROTEIN_PER_100 = 9;
+
+/**
+ * Grams of protein per 100 calories, or null when the site doesn't say or the numbers can't be right
+ * (pure protein is 25 g per 100 calories, yet some sites publish 90 calories with 32 g).
+ */
+export function proteinPer100Cal(n: RecipeNutrition | null | undefined): number | null {
+  if (!n?.calories || n.proteinG === null) return null;
+  const density = (n.proteinG / n.calories) * 100;
+  return density <= 25 ? Math.round(density * 10) / 10 : null;
+}
+
 /** Share of calories from each macro (4/4/9 kcal per gram), as whole percents. */
 export function macroShares(n: RecipeNutrition): { protein: number; carbs: number; fat: number } | null {
   const p = (n.proteinG ?? 0) * 4;

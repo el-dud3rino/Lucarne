@@ -13,6 +13,7 @@ import { classifyGroceryItem } from '../../shared/groceryClassifier.js';
 import { normalizeNutrition } from '../../shared/nutrition.js';
 import { rememberedAisle } from '../services/aisles.js';
 import { planDinners } from '../services/mealPlanner.js';
+import { buildSmartPlan, normalizeParams } from '../services/smartPlanner.js';
 
 function saveNutrition(recipeId: string, raw: unknown): void {
   const n = normalizeNutrition(raw);
@@ -69,10 +70,9 @@ mealsRouter.get('/recipes', (c) => {
   return c.json(recipes);
 });
 
-mealsRouter.post('/recipes', async (c) => {
-  const body = await c.req.json<Partial<Recipe>>();
+/** Adds a recipe to the Recipe Box and returns its id. */
+async function insertRecipe(body: Partial<Recipe>): Promise<string> {
   const id = crypto.randomUUID();
-  const nowIso = new Date().toISOString();
   // Recipes saved from meal search carry the site's photo link: keep a local copy (works offline, never expires).
   const imageUrl =
     typeof body.imageUrl === 'string' && body.imageUrl.startsWith('http')
@@ -97,10 +97,14 @@ mealsRouter.post('/recipes', async (c) => {
     JSON.stringify(body.ingredients || []),
     JSON.stringify(body.instructions || []),
     body.favorite ? 1 : 0,
-    nowIso
+    new Date().toISOString()
   );
   saveNutrition(id, body.nutrition);
+  return id;
+}
 
+mealsRouter.post('/recipes', async (c) => {
+  const id = await insertRecipe(await c.req.json<Partial<Recipe>>());
   broadcastInvalidate(['recipes']);
   const created = db.prepare('SELECT * FROM recipes WHERE id = ?').get(id) as Record<
     string,
@@ -439,4 +443,56 @@ mealsRouter.post('/plan-week/apply', async (c) => {
   });
   broadcastInvalidate(['meals']);
   return c.json({ saved });
+});
+
+/**
+ * Build a plan around what the family asked for, choosing dinners that use up what they buy.
+ * Returns the picks and the other recipes found (for swapping). Nothing is saved.
+ */
+mealsRouter.post('/smart-plan', async (c) => {
+  const params = normalizeParams(await c.req.json().catch(() => null));
+  if (params.dates.length === 0) return c.json({ error: 'Pick at least one night to plan.' }, 400);
+  try {
+    const saved = (db.prepare('SELECT * FROM recipes').all() as Record<string, unknown>[]).map(mapRecipeRow);
+    return c.json(await buildSmartPlan(params, saved));
+  } catch (err) {
+    return c.json({ error: err instanceof Error ? err.message : 'Could not build a plan' }, 400);
+  }
+});
+
+/** Save a reviewed plan: new recipes go to the Recipe Box, dinners into nights that are still empty. */
+mealsRouter.post('/smart-plan/apply', async (c) => {
+  const { dinners } = await c.req.json<{
+    dinners: Array<{ dateStr: string; recipeId?: string; recipe?: Partial<Recipe>; notes?: string }>;
+  }>();
+  if (!Array.isArray(dinners)) return c.json({ error: 'Nothing to save' }, 400);
+  const taken = db.prepare("SELECT 1 FROM meal_plans WHERE date_str = ? AND slot = 'dinner'");
+  const open = dinners.slice(0, 14).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d?.dateStr)) && !taken.get(d.dateStr));
+  const savedDates: string[] = [];
+  let newRecipes = 0;
+  await Promise.all(
+    open.map(async (d) => {
+      let id = d.recipeId && db.prepare('SELECT 1 FROM recipes WHERE id = ?').get(d.recipeId) ? d.recipeId : null;
+      if (!id && d.recipe?.title && Array.isArray(d.recipe.ingredients)) {
+        const same = d.recipe.sourceUrl
+          ? (db.prepare('SELECT id FROM recipes WHERE source_url = ?').get(d.recipe.sourceUrl) as { id: string } | undefined)
+          : undefined;
+        if (same) id = same.id;
+        else {
+          id = await insertRecipe({ ...d.recipe, favorite: false });
+          newRecipes++;
+        }
+      }
+      if (!id) return;
+      const r = db
+        .prepare(
+          `INSERT INTO meal_plans (id, date_str, slot, recipe_id, custom_title, notes) VALUES (?, ?, 'dinner', ?, '', ?)
+           ON CONFLICT(date_str, slot) DO NOTHING`
+        )
+        .run(crypto.randomUUID(), d.dateStr, id, String(d.notes || '').slice(0, 200));
+      if (Number(r.changes) > 0) savedDates.push(d.dateStr);
+    })
+  );
+  broadcastInvalidate(['recipes', 'meals']);
+  return c.json({ savedDates: savedDates.sort(), newRecipes });
 });

@@ -290,6 +290,7 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
           startDate={toDateStr(weekStart) < toDateStr(new Date()) ? toDateStr(new Date()) : toDateStr(weekStart)}
           recipes={recipes}
           geminiConfigured={settings.geminiApiKeyConfigured}
+          groceryListId={settings.defaultGroceryListId}
           onClose={() => setShowPlanWeek(false)}
         />
       )}
@@ -355,7 +356,7 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
                                 <span className="block text-sm font-bold text-slate-800 truncate">{title}</span>
                                 <span className="block text-[11px] font-semibold text-stone-400">
                                   {slot.label}
-                                  {entry?.recipe ? ' · tap to cook' : ''}
+                                  {entry?.notes ? ` · ${entry.notes}` : entry?.recipe ? ' · tap to cook' : ''}
                                 </span>
                               </span>
                             ) : (
@@ -461,6 +462,7 @@ export const MealsView: React.FC<MealsViewProps> = ({ settings }) => {
                             <div className="font-bold text-slate-800 text-xs md:text-sm leading-snug line-clamp-2">
                               {title}
                             </div>
+                            {entry?.notes && <div className="text-[11px] font-semibold text-stone-500 mt-0.5 line-clamp-2">{entry.notes}</div>}
                             {entry?.recipe && (
                               <div className="text-[11px] font-semibold text-amber-700 mt-1 flex items-center gap-1">
                                 <ChefHat className="w-3 h-3" />

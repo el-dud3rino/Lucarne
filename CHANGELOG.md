@@ -6,6 +6,11 @@ The release workflow stops if the tagged version has no section.
 
 ## [Unreleased]
 
+### Added
+- **Smart plan** (Meals → Plan my week): set nights, people, what sounds good, foods to leave out, diet, a time limit, how you'd like to cook this week (such as crockpot or one pot), a high-protein option and equipment you don't have, and Lucarne builds a week of real recipes that fit, sharing fresh ingredients where it can. Before saving, a grocery check shows each package, how much of it the week uses and what's left. Swap dinners, then save them and add whole packages to the grocery list. The earlier planner is still there as **Rotate my recipes**.
+- **Copy link for MyFitnessPal** on recipes from the web, for its own recipe importer, with servings and macros alongside. Not yet tested with MyFitnessPal itself.
+- The weekly plan shows a dinner's note, such as "Make 1.5× the recipe for 6".
+
 ## [0.3.0] - 2026-12-15
 
 **Themes, holiday decorations and Google Tasks.** Pick a look for the wall, from Night and Sage to Elven Forest, or let Lucarne offer Christmas, Thanksgiving, Easter and 4th of July themes ahead of each holiday and switch back after. Google Tasks now fill a To-Do list, and deleted Google Calendar events leave the wall.
