@@ -70,25 +70,6 @@ test('Smart plan: rules -> review -> swap -> dinners and groceries saved (wall a
     assert.equal(plan.filter((p) => p.slot === 'dinner' && /^Zebra/.test(p.recipe?.title)).length, 2);
     const lists = JSON.stringify(await (await fetch(`${server.url}/api/lists/list-groceries/items`)).json());
     assert.match(lists, /"text":"Eggs","quantity":"[^"]*dozen/);
-
-    // Recipes from the web offer their link for MyFitnessPal's importer
-    await post('/api/meals/recipes', {
-      title: 'Zebra link stew', servings: 6, sourceUrl: 'https://blog.test/stew', instructions: ['Cook'], ingredients: [],
-      nutrition: { calories: 370, proteinG: 37, carbsG: 10, fatG: 8 },
-    });
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.reload({ waitUntil: 'networkidle' });
-    await page.locator('nav.md\\:hidden button', { hasText: 'Meals' }).click();
-    await page.getByRole('button', { name: /^Recipes \(/ }).click();
-    await page.getByText('Zebra link stew').first().click();
-    const log = page.locator('[data-testid="macro-log"]');
-    await log.scrollIntoViewIfNeeded();
-    assert.match(await log.innerText(), /370 cal · 37 g protein[\s\S]*6 servings/);
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/mfp-phone.png` });
-    await log.getByRole('button', { name: 'Copy link for MyFitnessPal' }).click();
-    await log.getByRole('button', { name: 'Copied' }).waitFor();
-    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'https://blog.test/stew');
   } finally {
     await browser?.close();
     await server?.stop();

@@ -47,7 +47,7 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export const CopyButton: React.FC<{ text: string; className?: string; label?: string }> = ({ text, className = '', label = 'Copy' }) => {
+export const CopyButton: React.FC<{ text: string; className?: string }> = ({ text, className = '' }) => {
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -61,7 +61,7 @@ export const CopyButton: React.FC<{ text: string; className?: string; label?: st
       className={`h-10 min-h-[40px] min-w-[40px] px-3 rounded-xl bg-surface/70 hover:bg-surface border border-current/20 text-xs font-bold flex items-center gap-1.5 shrink-0 ${className}`}
     >
       {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-      {copied ? 'Copied' : label}
+      {copied ? 'Copied' : 'Copy'}
     </button>
   );
 };
