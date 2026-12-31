@@ -133,6 +133,7 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
 - **Plan my week → Smart plan:** set your rules (nights, people, what sounds good, foods to leave out, diet, time limit) and Lucarne finds dinners that fit **and use up the fresh food you buy** where it can. If one recipe needs 2 eggs, it looks for others that use the rest of the dozen. It picks from your Recipe Box and real recipes on food blogs, checks what would be left over, and searches again for dinners that use it, always within your rules. Your choices come first; using up perishables is best effort. No Gemini key needed.
 - **Cook mostly with:** favor one-pot, crockpot, Instant Pot, sheet-pan, air-fryer or grill dinners this week, and mark equipment you don't have so recipes that need it are left out. For crockpot dinners the time limit counts prep only.
 - **High protein:** favor dinners with about 10 g of protein per 100 calories, going by the numbers the recipe site publishes. Each dinner shows its figure.
+- **I ate this** (cook mode): log a serving's calories, protein, carbs and fat to an adult's **Google Health**, with Undo. Each person connects their own account, and Lucarne can only add meals and remove the ones it added. See [setup](#logging-meals-to-google-health).
 - **Copy link for MyFitnessPal** (untested): recipes that came from a website offer their link to paste into MyFitnessPal's own recipe importer, with the servings and macros to check it against.
 - **Grocery check before you save:** every item shows the package to buy and how much of it the week uses ("8 of 12 eggs"), grouped into used up, fresh leftovers, keeps, and couldn't check. Swap or remove a dinner and the check updates right away. Then save the dinners and send whole packages ("1 dozen", "2 cans") to the grocery list in one tap. Package sizes are typical US ones, so treat the amounts as a guide.
 - **Plan my week → Rotate my recipes:** fills the empty nights only from your own Recipe Box. With a Gemini key it picks for variety and follows notes like "quick on Tuesday, no fish"; without one it rotates favorites and least-recently-cooked first.
@@ -269,6 +270,18 @@ Some large recipe sites (for example Allrecipes, EatingWell, Budget Bytes and Si
 
 ### Magic Import & Plan my week (Gemini)
 Both use the same Gemini key as meal search. **Magic Import** (Calendar → ✨ Magic Import) sends the photo or text to Gemini. It returns draft events for you to check, and nothing is saved until you tap **Add**. Photos are shrunk to 2,000 px before upload. **Rotate my recipes** (Meals → Plan my week) sends only your recipe titles and tags, never invents a recipe, and falls back to a simple rotation if Gemini is unavailable.
+
+### Logging meals to Google Health
+Uses the same Google Cloud project as your calendars.
+
+1. In **APIs & Services → Library**, enable the [**Google Health API**](https://console.cloud.google.com/apis/library/health.googleapis.com).
+2. In **Google Auth Platform → Data Access → Add or remove scopes**, search for "Google Health API", pick the one ending in `googlehealth.nutrition.writeonly`, then **Update** and **Save**. If it isn't listed, paste `https://www.googleapis.com/auth/googlehealth.nutrition.writeonly` into **Manually add scopes** at the bottom of that panel. You don't need to submit the app for verification.
+3. Check **Audience** says **In production**. In Testing, sign-ins expire after 7 days.
+4. On a phone, sign in to the **Google Health** app with the same personal Google account (Workspace accounts don't work).
+5. On the Lucarne computer, open **Settings → Google Health** and tap **Connect** next to your name. At "Google hasn't verified this app", click **Advanced → Go to Lucarne**, and tick the nutrition box if there is one.
+6. Open a recipe that lists calories and tap **Log to Google Health** under **I ate this**.
+
+This sign-in is separate from your calendars. **Disconnect** only removes it from Lucarne, because cancelling it at Google would cancel your calendar sign-in too. Unlinking a calendar account does cancel it, so connect Health again afterwards. The numbers are the recipe site's own; anything it doesn't publish is left out.
 
 ### Place search & drive times (Google Maps)
 With a Maps key, the event form's location box searches places as you type ("bright smiles" → the dentist's full address). Every upcoming event with a full address, including events synced from Google Calendar, gets a drive time from home with predicted traffic. That feeds the "Leave in 10 min" banner. A drive time you pick on an event ("No drive", "15 min drive", …) always wins; **Auto** uses Google's estimate.
@@ -495,7 +508,7 @@ Project layout: `src/server` (API, sync services, database migrations), `src/cli
 ## Privacy
 
 There is no Lucarne cloud. Everything is stored on your own device. Data goes only to:
-- Google's own services, for the features you connect;
+- Google's own services, for the features you connect (including, if you use **I ate this**, the meal name, servings, calories and macros sent to that person's Google Health);
 - Open-Meteo, for weather at the location you set (and to look up that place's coordinates when you type it);
 - Google Maps, if you add a Maps key: what you type in the place search, your home address, and the addresses of upcoming events (including synced ones) to work out drive times;
 - Gemini, if you add a key: your meal-search words; for pages without structured recipe data, the page text; the photo or text you give **Magic Import**; and your recipe titles and planning notes for **Plan my week**;
@@ -531,7 +544,6 @@ Backlogged:
   - **Walmart** has no open cart or ordering API that we found; its cart API is for approved partners.
   - **Publix:** no public API found. Check whether its stores are available through the Instacart link.
 - **Recipes from Instagram reels and other videos:** read a pasted caption, or a video or screenshot you upload, with Gemini, and review the recipe before saving.
-- **Log a dinner's macros to Google Health** (per person, with a serving size). The [Google Health API](https://developers.google.com/health/data-types/nutrition) lets a server add meals with calories, protein, carbs and fat, so this may not need a phone app. To check first: re-linking accounts with the new permission, and that an unpublished Google project's sign-in expires every 7 days. The alternative is a small Android app that writes to Health Connect.
 - **MyFitnessPal** sync: its API is reported closed to new developers, so for now there is only the copy-link button.
 - A Home Assistant / webhook integration.
 

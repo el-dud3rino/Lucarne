@@ -8,6 +8,7 @@ The release workflow stops if the tagged version has no section.
 
 ### Added
 - **Smart plan** (Meals → Plan my week): set nights, people, what sounds good, foods to leave out, diet, a time limit, how you'd like to cook this week (such as crockpot or one pot), a high-protein option and equipment you don't have, and Lucarne builds a week of real recipes that fit, sharing fresh ingredients where it can. Before saving, a grocery check shows each package, how much of it the week uses and what's left. Swap dinners, then save them and add whole packages to the grocery list. The earlier planner is still there as **Rotate my recipes**.
+- **I ate this** in cook mode logs a serving's calories, protein, carbs and fat to an adult's Google Health, with Undo. Connect each person in Settings → Google Health; it needs the Google Health API turned on in your Google Cloud project (see the README).
 - **Copy link for MyFitnessPal** on recipes from the web, for its own recipe importer, with servings and macros alongside. Not yet tested with MyFitnessPal itself.
 - The weekly plan shows a dinner's note, such as "Make 1.5× the recipe for 6".
 

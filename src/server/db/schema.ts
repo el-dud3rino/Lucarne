@@ -622,6 +622,36 @@ export const migrations: Migration[] = [
       }
     },
   },
+  {
+    version: 17,
+    name: '017_google_health',
+    up: (d: DatabaseSync) => {
+      // Each person's Google Health sign-in (separate from google_accounts), and the meals logged to it.
+      d.exec(`
+        CREATE TABLE IF NOT EXISTS health_links (
+          member_id TEXT PRIMARY KEY REFERENCES family_members(id) ON DELETE CASCADE,
+          email TEXT NOT NULL DEFAULT '',
+          access_token TEXT NOT NULL,
+          refresh_token TEXT NOT NULL,
+          expiry_date INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS macro_logs (
+          id TEXT PRIMARY KEY,
+          member_id TEXT NOT NULL REFERENCES family_members(id) ON DELETE CASCADE,
+          recipe_id TEXT NOT NULL,
+          title TEXT NOT NULL,
+          servings REAL NOT NULL,
+          meal TEXT NOT NULL,
+          calories INTEGER NOT NULL,
+          logged_at TEXT NOT NULL,
+          point_name TEXT,
+          status TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_macro_logs_recipe ON macro_logs(recipe_id, logged_at);
+      `);
+    },
+  },
 ];
 
 export function initSchema(): void {
