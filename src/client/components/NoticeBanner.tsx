@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Check, CheckCircle2, Copy, Info, X } from 'lucide-react';
 
-export type NoticeTone = 'success' | 'info' | 'error';
+export type NoticeTone = 'success' | 'info' | 'warning' | 'error';
 
 /** Renders text with any http(s) URLs as tappable links. */
 export const Linkify: React.FC<{ text: string }> = ({ text }) => {
@@ -69,6 +69,7 @@ export const CopyButton: React.FC<{ text: string; className?: string }> = ({ tex
 const TONES: Record<NoticeTone, { box: string; Icon: typeof Info }> = {
   success: { box: 'bg-emerald-50 border-emerald-200 text-emerald-900', Icon: CheckCircle2 },
   info: { box: 'bg-sky-50 border-sky-200 text-sky-900', Icon: Info },
+  warning: { box: 'bg-amber-50 border-amber-300 text-amber-900', Icon: AlertTriangle },
   error: { box: 'bg-rose-50 border-rose-200 text-rose-800', Icon: AlertTriangle },
 };
 

@@ -42,13 +42,17 @@ test('Smart plan: rules -> review -> swap -> dinners and groceries saved (wall a
     assert.equal(await sheet.getByRole('button', { name: 'Air fryer', exact: true }).count(), 0);
     // Family choices combine; kid friendly drops the soup even though it uses the eggs best
     await sheet.getByRole('button', { name: /^High protein/ }).click();
+    const warning = sheet.locator('[data-testid="kid-protein-warning"]');
+    assert.equal(await warning.count(), 0, 'high protein alone needs no warning');
     await sheet.getByRole('button', { name: 'Kid friendly' }).click();
+    assert.match(await warning.innerText(), /young children[\s\S]*pediatrician[\s\S]*medical advice/);
     assert.equal(await sheet.getByRole('button', { name: /^High protein/ }).getAttribute('aria-pressed'), 'true');
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/rules-wall.png` });
     await sheet.getByRole('button', { name: 'Build 2 dinners' }).click();
 
     await sheet.locator('[data-testid="plan-dinner"]').first().waitFor();
     assert.equal(await sheet.locator('[data-testid="plan-dinner"]').count(), 2);
+    assert.equal(await warning.count(), 1, 'the review repeats the warning');
     assert.match(await sheet.locator('[data-testid="plan-dinner"]').first().innerText(), /protein not listed/);
     assert.match(await sheet.locator('[data-testid="review-complete"]').innerText(), /Eggs · 1 dozen/);
     assert.match(await sheet.locator('[data-testid="plan-verdict"]').innerText(), /No fresh leftovers/);

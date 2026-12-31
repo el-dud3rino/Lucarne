@@ -88,6 +88,7 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
 - [Updating, backups & troubleshooting](#updating-backups--troubleshooting)
 - [Development & tests](#development--tests)
 - [Privacy](#privacy)
+- [Health & nutrition disclaimer](#health--nutrition-disclaimer)
 - [Credits & acknowledgements](#credits--acknowledgements)
 - [Roadmap](#roadmap)
 - [License](#license)
@@ -148,7 +149,7 @@ Inspired by the Skylight Calendar, but self-hosted: your family's data lives in 
 - **Plan my week → Smart plan:** set your rules (nights, people, what sounds good, foods to leave out, diet, time limit) and Lucarne finds dinners that fit **and use up the fresh food you buy** where it can. If one recipe needs 2 eggs, it looks for others that use the rest of the dozen. It picks from your Recipe Box and real recipes on food blogs, checks what would be left over, and searches again for dinners that use it, always within your rules. Your choices come first; using up perishables is best effort. No Gemini key needed.
 - **Cook mostly with:** favor one-pot, crockpot, Instant Pot, sheet-pan, air-fryer or grill dinners this week, and mark equipment you don't have so recipes that need it are left out. For crockpot dinners the time limit counts prep only.
 - **High protein:** favor dinners with about 10 g of protein per 100 calories, going by the numbers the recipe site publishes. Each dinner shows its figure.
-- **Kid friendly:** leaves out soups, stews, chili and spicy dishes, so toddlers can manage with fingers or a fork. It goes by the recipe's name, tags and steps. Combine it with high protein and any of the diets.
+- **Kid friendly:** leaves out soups, stews, chili and spicy dishes, so toddlers can manage with fingers or a fork. It goes by the recipe's name, tags and steps. Combine it with any of the diets. With **High protein** also on, Lucarne shows a warning: that target is about 40% of calories from protein, well above the 5–20% (ages 1–3) and 10–30% (ages 4–18) that [U.S. and Canadian guidelines](https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-macronutrients-dietary-reference-intakes-tables-2005.html) suggest for children, and [too much protein can harm the kidneys](https://www.chop.edu/pediatric-health-chat/how-much-protein-children-need).
 - **I ate this** (cook mode): log a serving's calories, protein, carbs and fat to an adult's **Google Health**, with Undo. Each person connects their own account, and Lucarne can only add meals and remove the ones it added. See [setup](#logging-meals-to-google-health).
 - **Grocery check before you save:** every item shows the package to buy and how much of it the week uses ("8 of 12 eggs"), grouped into used up, fresh leftovers, keeps, and couldn't check. Swap or remove a dinner and the check updates right away. Then save the dinners and send whole packages ("1 dozen", "2 cans") to the grocery list in one tap. Package sizes are typical US ones, so treat the amounts as a guide.
 - **Plan my week → Rotate my recipes:** fills the empty nights only from your own Recipe Box. With a Gemini key it picks for variety and follows notes like "quick on Tuesday, no fish"; without one it rotates favorites and least-recently-cooked first.
@@ -531,6 +532,10 @@ There is no Lucarne cloud. Everything is stored on your own device. Data goes on
 - the recipe websites whose pages you import or that meal search checks (Lucarne downloads those pages and photos like a browser would). Meal search and Smart plan also send search words (such as "tacos" or a leftover ingredient) to a list of food blogs' own site search. The foods you leave out are checked on your own device and are not sent.
 
 See [`docs/privacy.html`](docs/privacy.html).
+
+## Health & nutrition disclaimer
+
+Lucarne is a home organizer, not a medical or nutrition service, and nothing in it is medical advice. Calories and macros come from recipe websites and may be wrong. The diet, foods-to-leave-out, high-protein and kid-friendly options are simple checks of a recipe's text and published numbers; they can miss things and can't tell you whether a meal is safe or suitable for a particular person. Always check ingredients and labels yourself for allergies, and ask a doctor, pediatrician or registered dietitian about anyone's diet, especially a young child's. You use Lucarne at your own risk; it comes with no warranty (see [License](#license)).
 
 ## Credits & acknowledgements
 
