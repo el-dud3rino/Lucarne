@@ -6,6 +6,10 @@ The release workflow stops if the tagged version has no section.
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-31
+
+**A warning for high-protein kid dinners.** Smart plan now says so when you ask for meals that are both high protein and kid friendly.
+
 ### Added
 - Smart plan warns when **High protein** and **Kid friendly** are both on, because that much protein is above U.S. guidelines for children. The README has a health and nutrition disclaimer.
 
