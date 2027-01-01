@@ -30,3 +30,10 @@ export function kidProblem(recipe: Pick<Recipe, 'title' | 'tags' | 'ingredients'
   if (recipe.ingredients.some((i) => HOT_INGREDIENT.test(i.name.toLowerCase()))) return 'spicy';
   return null;
 }
+
+/**
+ * Shown whenever High protein and Kid friendly are both on. 10 g per 100 calories is about 40% of
+ * calories from protein; the ranges are the National Academies' AMDR (5-20% ages 1-3, 10-30% ages 4-18).
+ */
+export const KID_PROTEIN_WARNING =
+  "High protein isn't recommended for young children. These dinners aim for about 40% of calories from protein; U.S. guidelines suggest 5–20% for ages 1–3 and 10–30% for ages 4–18, and too much may be hard on their kidneys. Ask your pediatrician what's right for your child. Lucarne doesn't give medical advice.";

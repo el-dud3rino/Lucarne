@@ -6,6 +6,9 @@ The release workflow stops if the tagged version has no section.
 
 ## [Unreleased]
 
+### Added
+- Smart plan warns when **High protein** and **Kid friendly** are both on, because that much protein is above U.S. guidelines for children. The README has a health and nutrition disclaimer.
+
 ## [0.4.1] - 2026-12-31
 
 **Kid-friendly dinners.** Smart plan can leave out the meals toddlers struggle with, and the README has fresh screenshots of everything new since v0.2.

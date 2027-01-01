@@ -10,6 +10,7 @@ import { rankSwaps, reviewCandidates, type Diet, type PlanCandidate, type PlanPa
 import { formatQuantityNumber } from '../../shared/ingredientAggregator.js';
 import { recipeScale, type ReviewLine, type ReviewStatus } from '../../shared/storePackages.js';
 import { busyMinutes, COOK_METHODS, cookMethodsOf, type CookMethod } from '../../shared/cookMethods.js';
+import { KID_PROTEIN_WARNING } from '../../shared/kidFriendly.js';
 import { proteinPer100Cal } from '../../shared/nutrition.js';
 import type { MealPlanEntry } from '../../shared/types.js';
 
@@ -322,6 +323,7 @@ export const SmartPlanSheet: React.FC<{
                 </button>
               ))}
             </div>
+            {prefs.kidFriendly && prefs.highProtein && <div className="mt-2" data-testid="kid-protein-warning"><NoticeBanner tone="warning" text={KID_PROTEIN_WARNING} /></div>}
             {prefs.kidFriendly && <p className="text-xs text-stone-500 mt-1.5">Kid friendly leaves out soups, stews, chili and spicy dishes, going by the recipe's name, tags and steps. Cut food to a safe size for toddlers.</p>}
             {(prefs.diets.length > 0 || prefs.avoid.trim()) && (
               <p className="text-xs text-stone-500 mt-1.5">Checked by ingredient names only. For an allergy, read the recipe and labels too.</p>
@@ -345,6 +347,7 @@ export const SmartPlanSheet: React.FC<{
 
       {plan && (
         <>
+          {plan.params.kidFriendly && plan.params.highProtein && <div data-testid="kid-protein-warning"><NoticeBanner tone="warning" text={KID_PROTEIN_WARNING} /></div>}
           {plan.notes.map((n) => <NoticeBanner key={n} tone="info" text={n} />)}
           <div className="grid md:grid-cols-2 gap-5 items-start">
             <section className="space-y-2" aria-label="Dinners">
